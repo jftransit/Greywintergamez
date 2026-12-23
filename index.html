@@ -633,6 +633,85 @@ header{min-width:0;gap:8px;overflow:visible}
 
 
 
+/* Layout refresh: scrollable setup page, full controls, reserved black game slot */
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+body{position:static;inset:auto;touch-action:pan-y}
+.game{height:auto;min-height:100dvh;overflow:visible;flex:0 0 auto}
+.arena{flex:0 0 clamp(270px,34vh,350px);min-height:270px;max-height:none}
+.bottom{flex:0 0 auto;padding:8px 10px 14px}
+.controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.controls .btn{min-height:49px;font-size:clamp(10px,2.8vw,12px)}
+.hint{display:block;margin:8px 0 2px}
+#futureGameSpace{height:52vh;min-height:300px;width:100%;background:#000;border-top:1px solid #171717}
+@media(max-width:560px){
+ .game{height:auto;min-height:100dvh;overflow:visible}
+ .arena{flex:0 0 300px;min-height:300px;max-height:300px;padding:0 0 28px}
+ .ring{height:285px;flex-basis:285px;max-height:285px;transform:scale(.88)}
+ .ringside-table{bottom:2px}
+ .bottom{padding:7px 8px 12px}
+ .controls{gap:7px}
+ .controls .btn{min-height:48px;padding:5px 2px;line-height:1.15}
+ .hint{font-size:8px;line-height:1.35;margin:8px 2px 2px}
+}
+body.match-active{height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+body.match-active .game{height:100dvh;min-height:0;overflow:hidden;display:flex}
+body.match-active .arena{flex:1 1 auto;min-height:150px;max-height:none;overflow:hidden}
+body.match-active .bottom{flex:0 0 auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+body.match-active #futureGameSpace{display:none}
+@media(max-width:560px){
+ body.match-active .arena{flex:1 1 auto;min-height:145px;max-height:none;padding:0 0 20px}
+ body.match-active .ring{height:min(34vh,285px);flex-basis:min(34vh,285px);max-height:285px;transform:scale(.86)}
+ body.match-active .controls .btn{min-height:clamp(39px,5.8vh,48px)}
+ body.match-active .hint{display:block}
+}
+
+</style></head>
+<body><div class="game">
+<header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
+<div class="fighter-picker"><span>PLAY AS:</span><button class="pick-btn selected" data-fighter="mickey">🐭 MICKEY</button><button class="pick-btn" data-fighter="cena">💪 CENA</button><button class="start-btn" id="startMatch">▶ START MATCH</button></div>
+<button class="online-toggle" id="onlineToggle" type="button" aria-expanded="false">＋ 2-PLAYER ONLINE</button><div class="setup-panel online-panel" id="onlinePanel" hidden><label>YOU</label><select id="myFighter"><option value="mickey">Mickey Mouse</option><option value="cena">John Cena</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><label>VS</label><select id="opFighter"><option value="cena">John Cena</option><option value="mickey">Mickey Mouse</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><button id="createRoom">CREATE ROOM</button><input id="roomCode" placeholder="Room code"><button id="joinRoom">JOIN</button><button id="copyInvite" disabled>COPY LINK</button><div class="online-status" id="onlineStatus">Choose your fighters or create an online room.</div></div><section class="scoreboard">
+<div class="fighter-info"><div class="fighter-name">🐭 MICKEY MOUSE</div><div class="bar"><div class="fill" id="mHealth"></div></div><div class="bar-label" id="mHealthText">HEALTH 100%</div></div>
+<div class="fighter-info right"><div class="fighter-name">JOHN CENA 💪</div><div class="bar"><div class="fill" id="cHealth"></div></div><div class="bar-label" id="cHealthText">HEALTH 100%</div></div>
+</section>
+<main class="arena"><div class="ringside-walker-layer" id="ringsideWalkerLayer"></div><div class="match-banner" id="matchBanner">⏱ ONE-MINUTE MATCH RULE: PIN FALLS UNLOCK AFTER 1:00</div><div class="crowd" id="crowd"></div><div class="sign">WELCOME TO THE FIGHT NIGHT</div><div class="fan-sign">GO TEAM!</div><div class="fan-sign s2">BEST MATCH EVER</div><div class="fan-sign s3">🏆 CHAMP!</div><div class="fan-sign s4">LET’S GO!</div><div class="fan-sign s5">FIGHT NIGHT!</div><div class="fan-sign s6">#1 FAN</div><div class="ringside-zone"><div class="black-mat"></div><div class="barricade top"></div><div class="barricade bottom"></div><div class="barricade left"></div><div class="barricade right"></div><div class="entrance-ramp"><span>ENTRANCE RAMP</span></div></div>
+<div class="ring"><div class="floor"></div><div class="impact" id="impact">💥</div><div class="count-overlay" id="countOverlay">1!</div>
+<div class="ref"><div class="refhead"></div><div class="refbody"></div><div class="reflegs"><i></i><i></i></div></div>
+<div class="fighter mickey" id="mickey"><div class="mouse-ears"><i class="ear"></i><i class="ear"></i></div><div class="mouse-face"><i></i></div><div class="mouse-shorts"></div><i class="glove l"></i><i class="glove r"></i><div class="mouse-legs"><i></i><i></i></div><i class="shoe"></i><i class="shoe two"></i></div>
+<div class="fighter cena" id="cena"><div class="hair"></div><div class="cena-head"></div><div class="cena-body"></div><i class="cena-arm l"></i><i class="cena-arm r"></i><div class="cena-shorts"></div><div class="cena-legs"><i></i><i></i></div><i class="cena-shoes"></i><i class="cena-shoes two"></i></div>
+<div class="name-tag m">MICKEY</div><div class="name-tag c">CENA</div>
+<div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div><div class="post l"></div><div class="post r"></div><div class="pad l"></div><div class="pad r"></div><div class="apron"></div></div><div class="ringside-table"></div><div class="countout-banner" id="countoutBanner">COUNT-OUT: 10</div></main>
+<section class="bottom"><div class="stamina-wrap"><div class="stamina-top"><span>⚡ POWER STAMINA</span><span id="staminaText">0 / 100</span></div><div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div></div>
+<div class="message" id="message">Mickey vs John Cena — tap PUNCH to build stamina!</div>
+<div class="controls"><button class="btn" id="up">▲ UP</button><button class="btn" id="left">◀ LEFT</button><button class="btn" id="right">RIGHT ▶</button><button class="btn" id="down">▼ DOWN</button><button class="btn" id="escapeRing">🚪 STEP OUT</button><button class="btn hit" id="punch">👊 PUNCH</button><button class="btn block" id="block">🛡 BLOCK</button><button class="btn power" id="power" disabled>⚡ POWER PUNCH</button><button class="btn hit" id="pin" disabled>🤼 PIN 1-2-3</button><button class="btn power" id="kickout" disabled>💥 KICK OUT!</button><button class="btn" id="restart">↻ RESTART</button></div>
+<div class="hint">PUNCH TO BUILD STAMINA · WHEN FULL, UNLEASH POWER PUNCH · BLOCK TO PROTECT MICKEY</div></section></div><div id="futureGameSpace" aria-label="Reserved space for another game"></div>
+<section id="cityGame" aria-label="City Builder" style="display:none">
+<style>
+#cityGame{position:fixed;inset:0;z-index:10000;overflow-y:auto;overflow-x:hidden;background:linear-gradient(160deg,#a7d9ee,#e7f3d2 48%,#6caa63);color:#203426;font-family:Arial,sans-serif;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#cityGame *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+#cityGame .city-wrap{max-width:900px;margin:auto;padding:12px 12px 36px}
+#cityGame .city-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#285b3b;color:#fff;border:3px solid #e6d49a;border-radius:16px;padding:12px;box-shadow:0 5px 0 #183d2a}
+#cityGame h1{font-size:20px;margin:0}#cityGame h2{font-size:17px;margin:0 0 9px}
+#cityGame button{font:inherit;font-weight:800;border:2px solid #fff8;border-radius:11px;padding:10px;background:#387e49;color:white;box-shadow:0 3px 0 #20512e;touch-action:manipulation}
+#cityGame button:disabled{opacity:.45}
+#cityGame .city-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#cityGame .stat{background:#fffde8;border:2px solid #d6c58e;border-radius:12px;text-align:center;padding:9px;font-weight:900}
+#cityGame .stat small{display:block;font-size:10px;color:#63765b;margin-bottom:3px}
+#cityGame .city-panel{background:#fffde8;border:2px solid #d6c58e;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 0 #b5a879}
+#cityGame .city-progress{height:12px;border-radius:10px;background:#d5dec4;overflow:hidden;margin-top:7px}
+#cityGame .city-progress i{display:block;height:100%;background:#4baf5d;width:0}
+#cityGame .city-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#7ebc68;border:5px solid #588d4e;border-radius:13px;padding:7px}
+#cityGame .plot{aspect-ratio:1/1;min-width:0;padding:2px!important;border:1px solid #e8e5a7!important;border-radius:8px!important;background:linear-gradient(145deg,#a9d47c,#83b95d)!important;box-shadow:inset 0 -4px #6d9c51!important;font-size:clamp(20px,5vw,34px)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+#cityGame .plot small{font-size:8px;color:#28432b;line-height:1.1}
+#cityGame .plot.locked{background:repeating-linear-gradient(45deg,#8e9b75,#8e9b75 5px,#aab38f 5px,#aab38f 10px)!important;opacity:.6}
+#cityGame .build-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cityGame .build-options button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-width:0;padding:9px 4px;background:#397c4b}
+#cityGame .build-options button.selected{outline:3px solid #e5a92f;background:#255b36}
+#cityGame .build-options span{font-size:24px}#cityGame .build-options small{font-size:10px}
+#cityGame .city-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#cityGame .city-actions button{flex:1}
+#cityGame .city-note{min-height:22px;font-size:13px;font-weight:700;color:#375b39;margin-top:8px}
+@media(max-width:480px){#cityGame .city-wrap{padding:8px 8px 28px}#cityGame .city-head{padding:9px}#cityGame .city-stats{gap:5px}#cityGame .stat{padding:7px 3px;font-size:13px}#cityGame .city-grid{gap:4px;padding:5px}#cityGame .build-options{gap:6px}#cityGame .build-options button{font-size:12px}}
+
 /* RETRO ARCADE ARENA: grounded ring, blue ringside floor, crowd and barricades */
 .arena{
  background:
@@ -785,84 +864,7 @@ header{min-width:0;gap:8px;overflow:visible}
  .barricade.top{top:29%!important}
 }
 
-/* Layout refresh: scrollable setup page, full controls, reserved black game slot */
-html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
-body{position:static;inset:auto;touch-action:pan-y}
-.game{height:auto;min-height:100dvh;overflow:visible;flex:0 0 auto}
-.arena{flex:0 0 clamp(270px,34vh,350px);min-height:270px;max-height:none}
-.bottom{flex:0 0 auto;padding:8px 10px 14px}
-.controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.controls .btn{min-height:49px;font-size:clamp(10px,2.8vw,12px)}
-.hint{display:block;margin:8px 0 2px}
-#futureGameSpace{height:52vh;min-height:300px;width:100%;background:#000;border-top:1px solid #171717}
-@media(max-width:560px){
- .game{height:auto;min-height:100dvh;overflow:visible}
- .arena{flex:0 0 300px;min-height:300px;max-height:300px;padding:0 0 28px}
- .ring{height:285px;flex-basis:285px;max-height:285px;transform:scale(.88)}
- .ringside-table{bottom:2px}
- .bottom{padding:7px 8px 12px}
- .controls{gap:7px}
- .controls .btn{min-height:48px;padding:5px 2px;line-height:1.15}
- .hint{font-size:8px;line-height:1.35;margin:8px 2px 2px}
-}
-body.match-active{height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;touch-action:none}
-body.match-active .game{height:100dvh;min-height:0;overflow:hidden;display:flex}
-body.match-active .arena{flex:1 1 auto;min-height:150px;max-height:none;overflow:hidden}
-body.match-active .bottom{flex:0 0 auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-body.match-active #futureGameSpace{display:none}
-@media(max-width:560px){
- body.match-active .arena{flex:1 1 auto;min-height:145px;max-height:none;padding:0 0 20px}
- body.match-active .ring{height:min(34vh,285px);flex-basis:min(34vh,285px);max-height:285px;transform:scale(.86)}
- body.match-active .controls .btn{min-height:clamp(39px,5.8vh,48px)}
- body.match-active .hint{display:block}
-}
 
-</style></head>
-<body><div class="game">
-<header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
-<div class="fighter-picker"><span>PLAY AS:</span><button class="pick-btn selected" data-fighter="mickey">🐭 MICKEY</button><button class="pick-btn" data-fighter="cena">💪 CENA</button><button class="start-btn" id="startMatch">▶ START MATCH</button></div>
-<button class="online-toggle" id="onlineToggle" type="button" aria-expanded="false">＋ 2-PLAYER ONLINE</button><div class="setup-panel online-panel" id="onlinePanel" hidden><label>YOU</label><select id="myFighter"><option value="mickey">Mickey Mouse</option><option value="cena">John Cena</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><label>VS</label><select id="opFighter"><option value="cena">John Cena</option><option value="mickey">Mickey Mouse</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><button id="createRoom">CREATE ROOM</button><input id="roomCode" placeholder="Room code"><button id="joinRoom">JOIN</button><button id="copyInvite" disabled>COPY LINK</button><div class="online-status" id="onlineStatus">Choose your fighters or create an online room.</div></div><section class="scoreboard">
-<div class="fighter-info"><div class="fighter-name">🐭 MICKEY MOUSE</div><div class="bar"><div class="fill" id="mHealth"></div></div><div class="bar-label" id="mHealthText">HEALTH 100%</div></div>
-<div class="fighter-info right"><div class="fighter-name">JOHN CENA 💪</div><div class="bar"><div class="fill" id="cHealth"></div></div><div class="bar-label" id="cHealthText">HEALTH 100%</div></div>
-</section>
-<main class="arena"><div class="ringside-walker-layer" id="ringsideWalkerLayer"></div><div class="match-banner" id="matchBanner">⏱ ONE-MINUTE MATCH RULE: PIN FALLS UNLOCK AFTER 1:00</div><div class="crowd" id="crowd"></div><div class="sign">WELCOME TO THE FIGHT NIGHT</div><div class="fan-sign">GO TEAM!</div><div class="fan-sign s2">BEST MATCH EVER</div><div class="fan-sign s3">🏆 CHAMP!</div><div class="fan-sign s4">LET’S GO!</div><div class="fan-sign s5">FIGHT NIGHT!</div><div class="fan-sign s6">#1 FAN</div><div class="ringside-zone"><div class="black-mat"></div><div class="barricade top"></div><div class="barricade bottom"></div><div class="barricade left"></div><div class="barricade right"></div><div class="entrance-ramp"><span>ENTRANCE RAMP</span></div></div>
-<div class="ring"><div class="floor"></div><div class="impact" id="impact">💥</div><div class="count-overlay" id="countOverlay">1!</div>
-<div class="ref"><div class="refhead"></div><div class="refbody"></div><div class="reflegs"><i></i><i></i></div></div>
-<div class="fighter mickey" id="mickey"><div class="mouse-ears"><i class="ear"></i><i class="ear"></i></div><div class="mouse-face"><i></i></div><div class="mouse-shorts"></div><i class="glove l"></i><i class="glove r"></i><div class="mouse-legs"><i></i><i></i></div><i class="shoe"></i><i class="shoe two"></i></div>
-<div class="fighter cena" id="cena"><div class="hair"></div><div class="cena-head"></div><div class="cena-body"></div><i class="cena-arm l"></i><i class="cena-arm r"></i><div class="cena-shorts"></div><div class="cena-legs"><i></i><i></i></div><i class="cena-shoes"></i><i class="cena-shoes two"></i></div>
-<div class="name-tag m">MICKEY</div><div class="name-tag c">CENA</div>
-<div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div><div class="post l"></div><div class="post r"></div><div class="pad l"></div><div class="pad r"></div><div class="apron"></div></div><div class="ringside-table"></div><div class="countout-banner" id="countoutBanner">COUNT-OUT: 10</div></main>
-<section class="bottom"><div class="stamina-wrap"><div class="stamina-top"><span>⚡ POWER STAMINA</span><span id="staminaText">0 / 100</span></div><div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div></div>
-<div class="message" id="message">Mickey vs John Cena — tap PUNCH to build stamina!</div>
-<div class="controls"><button class="btn" id="up">▲ UP</button><button class="btn" id="left">◀ LEFT</button><button class="btn" id="right">RIGHT ▶</button><button class="btn" id="down">▼ DOWN</button><button class="btn" id="escapeRing">🚪 STEP OUT</button><button class="btn hit" id="punch">👊 PUNCH</button><button class="btn block" id="block">🛡 BLOCK</button><button class="btn power" id="power" disabled>⚡ POWER PUNCH</button><button class="btn hit" id="pin" disabled>🤼 PIN 1-2-3</button><button class="btn power" id="kickout" disabled>💥 KICK OUT!</button><button class="btn" id="restart">↻ RESTART</button></div>
-<div class="hint">PUNCH TO BUILD STAMINA · WHEN FULL, UNLEASH POWER PUNCH · BLOCK TO PROTECT MICKEY</div></section></div><div id="futureGameSpace" aria-label="Reserved space for another game"></div>
-<section id="cityGame" aria-label="City Builder" style="display:none">
-<style>
-#cityGame{position:fixed;inset:0;z-index:10000;overflow-y:auto;overflow-x:hidden;background:linear-gradient(160deg,#a7d9ee,#e7f3d2 48%,#6caa63);color:#203426;font-family:Arial,sans-serif;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#cityGame *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-#cityGame .city-wrap{max-width:900px;margin:auto;padding:12px 12px 36px}
-#cityGame .city-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#285b3b;color:#fff;border:3px solid #e6d49a;border-radius:16px;padding:12px;box-shadow:0 5px 0 #183d2a}
-#cityGame h1{font-size:20px;margin:0}#cityGame h2{font-size:17px;margin:0 0 9px}
-#cityGame button{font:inherit;font-weight:800;border:2px solid #fff8;border-radius:11px;padding:10px;background:#387e49;color:white;box-shadow:0 3px 0 #20512e;touch-action:manipulation}
-#cityGame button:disabled{opacity:.45}
-#cityGame .city-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-#cityGame .stat{background:#fffde8;border:2px solid #d6c58e;border-radius:12px;text-align:center;padding:9px;font-weight:900}
-#cityGame .stat small{display:block;font-size:10px;color:#63765b;margin-bottom:3px}
-#cityGame .city-panel{background:#fffde8;border:2px solid #d6c58e;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 0 #b5a879}
-#cityGame .city-progress{height:12px;border-radius:10px;background:#d5dec4;overflow:hidden;margin-top:7px}
-#cityGame .city-progress i{display:block;height:100%;background:#4baf5d;width:0}
-#cityGame .city-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#7ebc68;border:5px solid #588d4e;border-radius:13px;padding:7px}
-#cityGame .plot{aspect-ratio:1/1;min-width:0;padding:2px!important;border:1px solid #e8e5a7!important;border-radius:8px!important;background:linear-gradient(145deg,#a9d47c,#83b95d)!important;box-shadow:inset 0 -4px #6d9c51!important;font-size:clamp(20px,5vw,34px)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
-#cityGame .plot small{font-size:8px;color:#28432b;line-height:1.1}
-#cityGame .plot.locked{background:repeating-linear-gradient(45deg,#8e9b75,#8e9b75 5px,#aab38f 5px,#aab38f 10px)!important;opacity:.6}
-#cityGame .build-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#cityGame .build-options button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-width:0;padding:9px 4px;background:#397c4b}
-#cityGame .build-options button.selected{outline:3px solid #e5a92f;background:#255b36}
-#cityGame .build-options span{font-size:24px}#cityGame .build-options small{font-size:10px}
-#cityGame .city-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#cityGame .city-actions button{flex:1}
-#cityGame .city-note{min-height:22px;font-size:13px;font-weight:700;color:#375b39;margin-top:8px}
-@media(max-width:480px){#cityGame .city-wrap{padding:8px 8px 28px}#cityGame .city-head{padding:9px}#cityGame .city-stats{gap:5px}#cityGame .stat{padding:7px 3px;font-size:13px}#cityGame .city-grid{gap:4px;padding:5px}#cityGame .build-options{gap:6px}#cityGame .build-options button{font-size:12px}}
 </style>
 <div class="city-wrap">
 <header class="city-head"><h1>🏡 GREYWInter CITY</h1><button id="cityExit">✕ BACK TO WRESTLING</button></header>
