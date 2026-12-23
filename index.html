@@ -603,6 +603,34 @@ header{min-width:0;gap:8px;overflow:visible}
  white-space:nowrap!important;text-align:center!important;line-height:1!important;
  font-size:clamp(6px,1.55vw,8px)!important;letter-spacing:0!important;
 }
+
+/* Ringside redesign: ramp belongs to the in-ring view; outside is a clear,
+   wider square mat with an unobstructed walkable perimeter. */
+.entrance-ramp{display:none!important}
+.arena:not(.outside-view) .ringside-zone{opacity:1!important}
+.arena:not(.outside-view) .ringside-zone .black-mat,
+.arena:not(.outside-view) .ringside-zone .barricade{display:none!important}
+.arena:not(.outside-view) .entrance-ramp{
+ display:flex!important;left:50%!important;right:auto!important;bottom:0!important;
+ width:24%!important;height:20%!important;transform:translateX(-50%)!important;
+ z-index:9!important;padding:0!important;clip-path:polygon(18% 100%,82% 100%,100% 0,0 0)!important;
+}
+.arena:not(.outside-view) .entrance-ramp span{
+ position:absolute!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;white-space:nowrap!important;
+ font-size:clamp(6px,1.5vw,8px)!important;line-height:1!important;
+}
+.arena.outside-view .entrance-ramp{display:none!important}
+.arena.outside-view .black-mat{inset:2% 2% 2%!important}
+.arena.outside-view .barricade.top,.arena.outside-view .barricade.bottom{left:3%!important;right:3%!important}
+.arena.outside-view .barricade.left{left:2%!important}
+.arena.outside-view .barricade.right{right:2%!important}
+.arena.outside-view .ring{transform:scale(.68)!important}
+.ringside-walker-layer{pointer-events:none!important}
+.ringside-walker-layer .fighter{pointer-events:none!important}
+@media(max-width:560px){.bottom{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}.hint{margin-bottom:96px!important}}
+@media(min-width:561px){.hint{margin-bottom:96px!important}}
+
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
@@ -707,20 +735,14 @@ function moveFighter(id,dx,dy=0){
  if(outside){
   let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
   let nx=Math.max(4,Math.min(96,x+dx*1.7)),ny=Math.max(4,Math.min(96,y+dy*1.9));
-  // Ring collision: keep movement on the black mat. The entrance ramp is
-  // a separate solid area at the front; never route the player to the top.
-  const inRing=(a,b)=>a>25&&a<75&&b>22&&b<78;
-  const onRamp=(a,b)=>a>41&&a<59&&b>76;
-  if(onRamp(nx,ny)){nx=x;ny=y}
-  else if(inRing(nx,ny)){
-   if(y>=78&&dy<0){
-    // At the ramp opening, stay in the front lane rather than teleporting
-    // around the ring to its top edge.
-    nx=x;ny=y;
-   }else if(dy<0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y-1.9))}
-   else if(dy>0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y+1.9))}
-   else if(dx<0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x-1.7))}
-   else if(dx>0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x+1.7))}
+  // Solid square ring collision: resolve axes independently so the
+  // wrestler slides around the edge and never jumps to another side.
+  const inRing=(a,b)=>a>24&&a<76&&b>20&&b<80;
+  if(inRing(nx,ny)){
+   const xBlocked=inRing(nx,y),yBlocked=inRing(x,ny);
+   if(!xBlocked)ny=y;
+   else if(!yBlocked)nx=x;
+   else {nx=x;ny=y}
   }
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
