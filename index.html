@@ -503,3 +503,22 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});doc
 .arena.outside-view .ringside-zone{z-index:3!important}
 .arena.outside-view .ringside-walker-layer{z-index:12!important;overflow:hidden!important}
 .arena.outside-view .ringside-walker-layer .fighter.outside{z-index:13!important}
+
+
+/* Larger in-ring camera framing: give the canvas and mat more room on phones */
+@media(max-width:560px){
+ .arena{min-height:390px!important;overflow:hidden!important}
+ .ring{width:116vw!important;max-width:none!important;height:330px!important;transform:scale(1.02)!important;transform-origin:center center!important}
+ .floor{left:5%!important;right:5%!important;top:19%!important;bottom:0!important;border-width:11px!important}
+ .rope{left:1%!important;right:1%!important;height:7px!important}
+ .r1{top:25%!important}.r2{top:47%!important}.r3{top:69%!important}
+ .post{top:18%!important}
+ .fighter{top:38%!important;transform:scale(.9)!important;transform-origin:bottom center!important}
+ .fighter.alt{top:38%!important}
+ .mickey{left:24%!important}.cena{right:24%!important}
+ .name-tag.m{left:20%!important}.name-tag.c{right:20%!important}
+}
+/* Keep the outside camera zoom separate from the larger normal ring */
+@media(max-width:560px){
+ .arena.outside-view .ring{width:116vw!important;height:330px!important;transform:translate(var(--cam-x),var(--cam-y)) scale(.78)!important}
+}
