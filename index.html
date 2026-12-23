@@ -304,6 +304,15 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  }
 }
 
+
+/* Final ringside corrections: visible mat lanes, no crossing the ring, ring drawn above walkers. */
+.ringside-walker-layer{z-index:10!important;overflow:hidden!important}
+.ringside-walker-layer .fighter.outside{z-index:11!important}
+.arena.outside-view .ringside-zone{z-index:3!important;opacity:1!important}
+.arena.outside-view .crowd,.arena.outside-view .sign,.arena.outside-view .fan-sign{z-index:1!important}
+.arena.outside-view .ring{position:relative!important;z-index:12!important;transform:scale(.74)!important;transform-origin:center center!important}
+.arena.outside-view .ringside-table{z-index:5!important}
+.ringside-walker-layer .fighter.outside,.ringside-walker-layer .fighter.outside.alt{width:58px!important;height:98px!important;transform:scale(.58)!important;transform-origin:center bottom!important}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
@@ -370,15 +379,12 @@ function moveFighter(id,dx,dy=0){
  const e=$(id),outside=e.classList.contains('outside');
  if(outside){
   let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
-  let nx=Math.max(7,Math.min(93,x+dx*4.5)),ny=Math.max(8,Math.min(92,y+dy*5));
-  // The ring occupies the center. Keep the wrestler on the outer mat lane only.
-  const insideRing=nx>25&&nx<75&&ny>29&&ny<71;
-  if(insideRing){
-   if(dx){ny=y<50?25:75}
-   else if(dy){nx=x<50?23:77}
-  }
-  // Keep the character inside the barricaded ringside mat.
-  nx=Math.max(7,Math.min(93,nx));ny=Math.max(8,Math.min(92,ny));
+  let nx=Math.max(8,Math.min(92,x+dx*4.5)),ny=Math.max(8,Math.min(92,y+dy*5));
+  // Four connected perimeter lanes. Never allow a step into the ring's footprint.
+  const cutsAcrossRing=nx>22&&nx<78&&ny>22&&ny<78;
+  if(cutsAcrossRing){nx=x;ny=y}
+  // Keep the wrestler between the mat edge and the barricades.
+  nx=Math.max(8,Math.min(92,nx));ny=Math.max(8,Math.min(92,ny));
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
   let x=id==='mickey'?(parseFloat(e.style.left)||18):(parseFloat(e.style.right)||18);
@@ -387,11 +393,11 @@ function moveFighter(id,dx,dy=0){
  }
  if(outside){e.classList.remove('walking');void e.offsetWidth;e.classList.add('walking');setTimeout(()=>e.classList.remove('walking'),430)}
 }
-function startOpponentCountout(){if(onlineRole!=='host'||!peerConnected||opponentCountoutTimer||!oEl().classList.contains('outside'))return;opponentCountoutLeft=10;const ref=document.querySelector('.ref');ref.classList.add('counting');$('countOverlay').style.display='block';$('countOverlay').textContent='1!';$('countoutBanner').textContent='OPPONENT COUNT: 1';$('countoutBanner').classList.add('show');opponentCountoutTimer=setInterval(()=>{if(!oEl().classList.contains('outside')){clearInterval(opponentCountoutTimer);opponentCountoutTimer=null;return}opponentCountoutLeft--;const n=11-opponentCountoutLeft;$('countOverlay').textContent=n+'!';$('countoutBanner').textContent='OPPONENT COUNT: '+n;if(opponentCountoutLeft<=0){clearInterval(opponentCountoutTimer);opponentCountoutTimer=null;$('countOverlay').style.display='none';ref.classList.remove('counting');$('countoutBanner').textContent='10! COUNTED OUT!';if(pEl().classList.contains('outside'))finish('tie');else{msg('YOUR OPPONENT IS COUNTED OUT! YOU WIN!');if(conn&&conn.open)conn.send({type:'counted-out'});finish('player')}}},1200)}
+function startOpponentCountout(){clearInterval(opponentCountoutTimer);opponentCountoutTimer=null;opponentCountoutLeft=0;if(oEl().classList.contains('outside'))returnToRing(opId())}
 function syncOutsideCamera(){const arena=document.querySelector('.arena'),walker=document.querySelector('.fighter.outside');arena.classList.toggle('outside-view',!!walker);if(!walker){arena.style.setProperty('--cam-x','0px');arena.style.setProperty('--cam-y','0px');arena.style.setProperty('--cam-angle','0deg');return}const x=parseFloat(walker.style.left)||50,y=parseFloat(walker.style.top)||50,dx=(x-50)/50,dy=(y-50)/50;arena.style.setProperty('--cam-x',(-dx*9)+'px');arena.style.setProperty('--cam-y',(-dy*7)+'px');arena.style.setProperty('--cam-angle',(dx*2.5)+'deg')}
 function endCountout(){clearInterval(countoutTimer);countoutTimer=null;countoutLeft=0;outsideRing=false;returnToRing(playerChoice);$('escapeRing').textContent='🚪 STEP OUT';$('countOverlay').style.display='none';document.querySelector('.ref').classList.remove('counting');$('countoutBanner').classList.remove('show');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'return-ring'});msg('Back inside the ring! Keep fighting.');update()}
 function isNearRopes(){const e=pEl();const x=playerChoice==='mickey'?(parseFloat(e.style.left)||18):(parseFloat(e.style.right)||18),y=parseFloat(e.style.top)||31;return x<=18||x>=68||y<=28||y>=64}
-function stepOutToggle(){if(!started||over||playerDown)return;if(outsideRing){endCountout();return}if(!isNearRopes()){msg('Move close to the ropes first, then STEP OUT!');return}outsideRing=true;enterRingside(playerChoice);$('escapeRing').textContent='↩ RETURN';countoutLeft=10;$('countoutBanner').textContent='COUNT-OUT: '+countoutLeft;$('countoutBanner').classList.add('show');msg('You stepped outside! Get back in before the referee counts to 10!');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'step-out'});clearInterval(countoutTimer);countoutTimer=setInterval(()=>{countoutLeft--;$('countoutBanner').textContent='COUNT-OUT: '+countoutLeft;if(countoutLeft<=0){clearInterval(countoutTimer);countoutTimer=null;$('countoutBanner').textContent='10! COUNTED OUT!';if(oEl().classList.contains('outside'))finish('tie');else{msg('COUNTED OUT! Your opponent wins!');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'counted-out'});finish('opponent')}}},1200);update()}
+function stepOutToggle(){if(!started||over||playerDown)return;if(outsideRing){endCountout();return}if(!isNearRopes()){msg('Move close to the ropes first, then STEP OUT!');return}outsideRing=true;enterRingside(playerChoice);$('escapeRing').textContent='↩ RETURN';countoutLeft=10;$('countoutBanner').textContent='COUNT-OUT: '+countoutLeft;$('countoutBanner').classList.add('show');msg('You stepped outside! Get back in before the referee counts to 10!');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'step-out'});clearInterval(countoutTimer);countoutTimer=setInterval(()=>{countoutLeft--;$('countoutBanner').textContent='COUNT-OUT: '+countoutLeft;if(countoutLeft<=0){clearInterval(countoutTimer);countoutTimer=null;$('countoutBanner').textContent='10! COUNTED OUT!';msg('COUNTED OUT! Your opponent wins!');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'counted-out'});finish('opponent')}},1200);update()}
 function update(){$('mHealth').style.width=mh+'%';$('cHealth').style.width=ch+'%';$('mHealthText').textContent='HEALTH '+mh+'%';$('cHealthText').textContent='HEALTH '+ch+'%';$('staminaFill').style.width=st+'%';$('staminaText').textContent=st+' / 100';$('power').disabled=st<100||over||(onlineRole!=='guest'&&cenaDown);$('pin').disabled=!started||over||(onlineRole==='guest'?false:(!cenaDown||pinning));$('kickout').disabled=!playerDown||over;$('escapeRing').disabled=!started||over||playerDown;$('escapeRing').style.opacity=$('escapeRing').disabled?'.45':'1';const controlsLocked=onlineRole==='guest'?false:(cenaDown||playerDown);['left','right','up','down','punch','block'].forEach(id=>$(id).disabled=!started||over||controlsLocked);$('startMatch').disabled=started||(onlineRole==='guest')||(onlineRole==='host'&&!peerConnected);$('startMatch').textContent=started?'MATCH IN PROGRESS':(onlineRole==='guest'?'WAITING FOR HOST':(onlineRole==='host'&&!peerConnected?'WAITING FOR PLAYER 2':'▶ START MATCH'));if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'state',mh,ch,st,started,over,playerDown,msg:$('message').textContent,mickey:fighterPosition('mickey'),cena:fighterPosition('cena'),countoutLeft,outsideRing,opponentCountoutLeft})}
 function names(){document.querySelector('.fighter-info:not(.right) .fighter-name').textContent=roster[playerChoice].name.toUpperCase();document.querySelector('.fighter-info.right .fighter-name').textContent=roster[opponentChoice].name.toUpperCase()}
 function impact(label='🔥💥',targetId=''){const e=$('impact'),ring=document.querySelector('.ring').getBoundingClientRect();if(targetId){const t=$(targetId).getBoundingClientRect();e.style.left=((t.left+t.width/2-ring.left)/ring.width*100)+'%';e.style.top=((t.top+t.height*.32-ring.top)/ring.height*100)+'%'}else{e.style.left='50%';e.style.top='42%'}e.textContent=label;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');setTimeout(()=>{e.classList.remove('show');e.textContent='🔥💥'},520)}
@@ -419,10 +425,12 @@ function punch(){if(!started||over||cenaDown||playerDown)return;lastPunch=Date.n
 function power(){if(!started||over||st<100||cenaDown||playerDown)return;st=0;setTimeout(()=>hitOpponent(comebackMode?9:10),520);msg('POWER PUNCH!');update()}
 function closeOpponent(){placeNextTo(opId(),playerChoice);return true}
 function attackAI(){
- if(!started||over||cenaDown||playerDown)return;
+ if(over)return;
  const playerOutside=pEl().classList.contains('outside'),opponentOutside=oEl().classList.contains('outside');
- if(!playerOutside&&opponentOutside){returnToRing(opId());return}
+ // The opponent obeys ring rules: follow the player out, or return when the player re-enters.
  if(playerOutside&&!opponentOutside)enterRingside(opId());
+ if(!playerOutside&&opponentOutside){returnToRing(opId());return}
+ if(!started||cenaDown||playerDown)return;
  if(blocking){msg('Great block! You avoided the hit.');return}
  if(!inStrikeRange(opId(),playerChoice)){
   const a=oEl().getBoundingClientRect(),b=pEl().getBoundingClientRect();
