@@ -582,6 +582,27 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
   .arena.outside-view .entrance-ramp{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
   .arena.outside-view .entrance-ramp span{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;line-height:1!important}
 }
+
+/* Header fit: keep the event title and city button fully visible on phones. */
+header{min-width:0;gap:8px;overflow:visible}
+.brand{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:clamp(12px,3vw,16px);letter-spacing:1px}
+.event{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 1 auto;min-width:0;white-space:nowrap;font-size:clamp(8px,2.1vw,10px);letter-spacing:.6px}
+#openCity{margin-left:0!important;padding:6px 8px!important;font-size:9px!important;white-space:nowrap}
+@media(max-width:390px){
+ header{padding:5px 7px!important;gap:4px!important}
+ .brand{font-size:11px!important;letter-spacing:.5px!important}
+ .event{font-size:7px!important;letter-spacing:0!important;gap:3px!important}
+ #openCity{font-size:8px!important;padding:5px 6px!important}
+}
+/* Make the ramp caption independent of flex padding and center it in the ramp face. */
+.arena.outside-view .entrance-ramp{position:absolute!important;overflow:visible!important;padding:0!important}
+.arena.outside-view .entrance-ramp span{
+ position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ display:block!important;width:max-content!important;max-width:none!important;
+ transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;
+ white-space:nowrap!important;text-align:center!important;line-height:1!important;
+ font-size:clamp(6px,1.55vw,8px)!important;letter-spacing:0!important;
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
@@ -686,11 +707,17 @@ function moveFighter(id,dx,dy=0){
  if(outside){
   let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
   let nx=Math.max(4,Math.min(96,x+dx*1.7)),ny=Math.max(4,Math.min(96,y+dy*1.9));
-  // Keep the wrestler fully outside the visible ring footprint. The ring
-  // occupies the middle of the arena; route movement along the four mat lanes.
+  // Ring collision: keep movement on the black mat. The entrance ramp is
+  // a separate solid area at the front; never route the player to the top.
   const inRing=(a,b)=>a>25&&a<75&&b>22&&b<78;
-  if(inRing(nx,ny)){
-   if(dy<0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y-1.9))}
+  const onRamp=(a,b)=>a>41&&a<59&&b>76;
+  if(onRamp(nx,ny)){nx=x;ny=y}
+  else if(inRing(nx,ny)){
+   if(y>=78&&dy<0){
+    // At the ramp opening, stay in the front lane rather than teleporting
+    // around the ring to its top edge.
+    nx=x;ny=y;
+   }else if(dy<0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y-1.9))}
    else if(dy>0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y+1.9))}
    else if(dx<0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x-1.7))}
    else if(dx>0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x+1.7))}
