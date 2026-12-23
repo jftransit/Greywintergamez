@@ -1,30 +1,87 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>Greywintergamez</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; min-height: 100%; margin: 0; background: #000; }
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    .test-letter {
-      color: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: clamp(160px, 35vw, 420px);
-      font-weight: 700;
-      line-height: 1;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090d">
+<title>Greywintergamez — Main Event</title>
+<style>
+:root{--gold:#f6c445;--red:#e43c42;--blue:#3c83dc;--ink:#09090d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:var(--ink);color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
+.game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 32%,#34313b 0,#17151d 42%,#09090d 78%)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ffffff20;background:#07070bd9}
+.brand{font-weight:900;letter-spacing:2px;font-size:clamp(17px,3vw,24px)}
+.brand span{color:var(--gold)}
+.event{font-size:11px;letter-spacing:2px;color:#c5c0ca;text-transform:uppercase}
+.arena{position:relative;flex:1;min-height:450px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 3vw}
+.spotlight{position:absolute;inset:0 10% 22%;background:linear-gradient(115deg,transparent 25%,#fff1 48%,transparent 70%),radial-gradient(ellipse at 50% 15%,#fff2,transparent 60%);pointer-events:none}
+.crowd{position:absolute;left:0;right:0;top:8%;height:45%;display:grid;grid-template-columns:repeat(26,1fr);grid-auto-rows:22px;gap:4px 2px;padding:0 2vw;opacity:.9;overflow:hidden}
+.person{width:clamp(7px,1.4vw,14px);height:clamp(7px,1.4vw,14px);border-radius:50%;background:var(--c);position:relative;justify-self:center;box-shadow:0 9px 0 -2px var(--c)}
+.sign{position:absolute;top:12%;left:50%;transform:translateX(-50%) rotate(-2deg);padding:8px 18px;background:#18151b;border:2px solid var(--gold);color:var(--gold);font-weight:900;letter-spacing:3px;font-size:clamp(10px,2vw,16px);white-space:nowrap;box-shadow:0 5px 20px #000}
+.ring-wrap{position:relative;width:min(88vw,900px);height:clamp(230px,42vw,390px);margin:0 auto 20px;z-index:2}
+.ring-floor{position:absolute;left:7%;right:7%;top:25%;bottom:0;background:linear-gradient(145deg,#d5d5d8,#8c8b94 55%,#5b5962);border:9px solid #292831;box-shadow:0 18px 25px #0009;transform:perspective(700px) rotateX(12deg);border-radius:5px}
+.canvas-mark{position:absolute;inset:12%;border:2px solid #55535c;opacity:.5}
+.rope{position:absolute;left:2%;right:2%;height:8px;border:2px solid #d8d8df;border-radius:8px;background:linear-gradient(#fff,#aeb2bc);box-shadow:0 2px 5px #0008;z-index:4}
+.rope.one{top:29%}.rope.two{top:48%}.rope.three{top:67%}
+.post{position:absolute;top:21%;bottom:0;width:13px;background:linear-gradient(90deg,#888,#eee,#555);z-index:5;border-radius:4px;box-shadow:2px 3px 5px #0008}
+.post.p1{left:1%}.post.p2{right:1%}
+.corner{position:absolute;top:25%;width:30px;height:23px;background:var(--red);border:2px solid #f4a1a1;z-index:6;border-radius:4px}
+.corner.c1{left:0}.corner.c2{right:0;background:var(--blue);border-color:#a5caff}
+.referee{position:absolute;z-index:3;left:50%;top:39%;transform:translate(-50%,-50%);width:46px;height:92px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(2px 5px 3px #0007)}
+.head{width:24px;height:24px;border-radius:50%;background:#c98f69;border:2px solid #392b28}
+.body-ref{width:35px;height:38px;margin-top:2px;background:repeating-linear-gradient(90deg,#eee 0 6px,#222 6px 12px);border:2px solid #24232a;border-radius:7px}
+.arms{position:absolute;top:32px;width:58px;height:9px;background:#c98f69;border-radius:8px;transform:rotate(-8deg)}
+.legs{display:flex;gap:7px}.legs i{display:block;width:9px;height:28px;background:#222;border-radius:5px}
+.ref-label{position:absolute;top:calc(39% + 54px);left:50%;transform:translateX(-50%);z-index:7;font-size:9px;letter-spacing:1px;color:#17151a;background:#fff;padding:2px 5px;font-weight:900}
+.apron{position:absolute;bottom:-3px;left:9%;right:9%;height:27%;background:linear-gradient(90deg,#19171e,#33303a,#19171e);clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);z-index:1;border-top:5px solid var(--gold)}
+.apron:after{content:"GW";position:absolute;inset:8px;text-align:center;font-weight:1000;letter-spacing:7px;font-size:clamp(20px,4vw,40px);color:#ffffff35}
+.stage-bottom{position:relative;z-index:8;background:linear-gradient(180deg,#111018,#08080c);padding:12px 14px 18px;border-top:1px solid #ffffff20}
+.status{text-align:center;color:#d5d1da;font-size:12px;letter-spacing:1px;margin-bottom:10px}
+.status strong{color:var(--gold)}
+.controls{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.2fr;gap:9px;max-width:650px;margin:auto}
+.control{border:1px solid #ffffff35;border-radius:12px;background:linear-gradient(#302d37,#17151c);color:#fff;min-height:54px;font-size:13px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 0 #050507;touch-action:manipulation}
+.control:active{transform:translateY(3px);box-shadow:0 1px 0 #050507}
+.control.attack{background:linear-gradient(#a72e36,#641b22);border-color:#f06b70}
+.control.defend{background:linear-gradient(#315f9d,#1b365b);border-color:#78a9e9}
+.footer{text-align:center;color:#77717e;font-size:10px;padding-top:12px;letter-spacing:1px}
+@media(max-width:560px){.arena{min-height:430px}.crowd{grid-template-columns:repeat(19,1fr);top:9%;height:42%}.ring-wrap{width:96vw;height:290px;margin-bottom:15px}.controls{grid-template-columns:1fr 1fr}.control{min-height:48px}.event{font-size:9px}}
+</style>
 </head>
 <body>
-  <main class="test-letter" aria-label="Letter A">A</main>
+<div class="game">
+<header class="topbar"><div class="brand">GREYWINTER<span>GAMEZ</span></div><div class="event">The Main Event</div></header>
+<main class="arena">
+<div class="spotlight"></div>
+<div class="crowd" id="crowd" aria-hidden="true"></div>
+<div class="sign">WELCOME TO THE FIGHT NIGHT</div>
+<div class="ring-wrap" aria-label="Wrestling ring with referee and audience">
+<div class="ring-floor"><div class="canvas-mark"></div></div>
+<div class="referee"><div class="head"></div><div class="arms"></div><div class="body-ref"></div><div class="legs"><i></i><i></i></div></div>
+<div class="ref-label">REFEREE</div>
+<div class="rope one"></div><div class="rope two"></div><div class="rope three"></div>
+<div class="post p1"></div><div class="post p2"></div>
+<div class="corner c1"></div><div class="corner c2"></div>
+<div class="apron"></div>
+</div>
+</main>
+<section class="stage-bottom">
+<div class="status"><strong>RING READY</strong> — Fighters coming soon</div>
+<div class="controls">
+<button class="control" type="button" data-action="move-left">◀ MOVE</button>
+<button class="control" type="button" data-action="move-right">MOVE ▶</button>
+<button class="control attack" type="button" data-action="attack">PUNCH</button>
+<button class="control defend" type="button" data-action="block">BLOCK</button>
+</div>
+<div class="footer">SIMPLE CONTROLS · BIG FIGHTS · GREYW INTER GAMEZ</div>
+</section>
+</div>
+<script>
+const crowd=document.getElementById('crowd');
+const colors=['#26232c','#3d3540','#6a4a43','#343e55','#8a6a4d','#4b4a52'];
+for(let i=0;i<247;i++){const p=document.createElement('i');p.className='person';p.style.setProperty('--c',colors[Math.floor(Math.random()*colors.length)]);crowd.appendChild(p)}
+document.querySelectorAll('.control').forEach(button=>button.addEventListener('click',()=>{const status=document.querySelector('.status');status.innerHTML='<strong>RING READY</strong> — Add your fighters to activate the controls.';button.blur()}));
+</script>
 </body>
 </html>
