@@ -71,9 +71,9 @@ function attackAI(){
  if(blocking){msg('Great block! You avoided the hit.');return}
  closeOpponent();
  const roll=Math.random();
- if(roll<.22)specialMove('DDT',13);
- else if(roll<.42)specialMove('CHOKESLAM',15);
- else setTimeout(()=>{if(started&&!over&&!cenaDown&&!playerDown&&!blocking)damagePlayer(6)},220)
+ if(roll<.28)specialMove('DDT',15);
+ else if(roll<.53)specialMove('CHOKESLAM',18);
+ else setTimeout(()=>{if(started&&!over&&!cenaDown&&!playerDown&&!blocking)damagePlayer(7)},220)
 }
 function specialMove(name,damage){
  msg((opId()==='mickey'?'MICKEY':'CENA')+' SETS UP A '+name+'!');
