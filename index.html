@@ -350,6 +350,28 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  .arena.outside-view .entrance-ramp{left:48%!important;width:14%!important;bottom:2%!important;height:16%!important;font-size:7px!important}
 }
 /* Movement controls: one step per tap, continuous movement while held, reliable release. */
+
+/* Ringside blocking: keep the front lane open, put set pieces on opposite sides,
+   and layer the wrestler behind the desk/ramp instead of floating over them. */
+.arena.outside-view .ringside-table{
+ left:5%!important;right:auto!important;top:13%!important;bottom:auto!important;
+ width:29%!important;height:36px!important;z-index:32!important;
+ transform:none!important;pointer-events:none!important;
+}
+.arena.outside-view .entrance-ramp{
+ left:80%!important;right:auto!important;bottom:2%!important;
+ width:16%!important;height:19%!important;z-index:30!important;
+ padding:12px 2px 0!important;text-align:center!important;
+ font-size:clamp(7px,1.4vw,9px)!important;letter-spacing:.4px!important;
+}
+.arena.outside-view .ringside-walker-layer{z-index:18!important;overflow:visible!important}
+.arena.outside-view .ringside-walker-layer .fighter.outside{z-index:19!important}
+.arena.outside-view .ring{z-index:12!important}
+.arena.outside-view .ringside-zone{z-index:3!important}
+@media(max-width:560px){
+ .arena.outside-view .ringside-table{left:4%!important;top:14%!important;width:31%!important;height:30px!important}
+ .arena.outside-view .entrance-ramp{left:79%!important;width:17%!important;bottom:2%!important;height:18%!important;font-size:7px!important}
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
@@ -410,17 +432,20 @@ function createOnlineRoom(){if(!window.Peer){onlineStatus('Online connection ser
 function joinOnlineRoom(){const id=($('roomCode').value.trim()||new URLSearchParams(location.search).get('join')||'').trim();if(!id){onlineStatus('Open your friend’s invite link, or enter their room code and tap JOIN.');return}if(!window.Peer){onlineStatus('Online connection service did not load. Refresh this page and try again.');return}if(peer)peer.destroy();conn=null;peerConnected=false;onlineRole='guest';onlineStatus('Connecting to host… keep this page open.');peer=new Peer(undefined,peerOptions());const p=peer;p.on('open',()=>{onlineStatus('Found game service. Contacting host…');conn=p.connect(id,{reliable:true,serialization:'json'});wireOnlineConnection(conn,'guest')});p.on('error',e=>onlineStatus('Could not join ('+(e&&e.type?e.type:'network')+'). Ask host to create a fresh room and resend the link.'));setTimeout(()=>{if(p===peer&&!peerConnected&&onlineRole==='guest'&&(!conn||!conn.open))onlineStatus('Still connecting. Host must keep the CREATE ROOM page open. Try a fresh room link if this continues.')},15000)}
 function fighterPosition(id){const e=$(id);return {left:e.style.left||'',right:e.style.right||'',top:e.style.top||'',outside:e.classList.contains('outside')}}
 function ensureRingsideLayer(){let layer=$('ringsideWalkerLayer');if(!layer){layer=document.createElement('div');layer.id='ringsideWalkerLayer';layer.className='ringside-walker-layer';document.querySelector('.arena').prepend(layer)}return layer}
-function enterRingside(id){const e=$(id),layer=ensureRingsideLayer();if(e.parentElement!==layer){let insideX=id==='mickey'?(parseFloat(e.style.left)||18):(100-(parseFloat(e.style.right)||18)),insideY=parseFloat(e.style.top)||31;let x=50,y=88;if(insideX<=18){x=9;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideX>=68){x=91;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideY<=28){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=12}else if(insideY>=64){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=90}layer.appendChild(e);e.style.left=x+'%';e.style.right='auto';e.style.top=y+'%'}e.classList.add('outside');syncOutsideCamera()}
+function enterRingside(id){const e=$(id),layer=ensureRingsideLayer();if(e.parentElement!==layer){let insideX=id==='mickey'?(parseFloat(e.style.left)||18):(100-(parseFloat(e.style.right)||18)),insideY=parseFloat(e.style.top)||31;let x=20,y=88;if(insideX<=18){x=9;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideX>=68){x=91;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideY<=28){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=12}else if(insideY>=64){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=90}layer.appendChild(e);e.style.left=x+'%';e.style.right='auto';e.style.top=y+'%'}e.classList.add('outside');syncOutsideCamera()}
 function returnToRing(id){const e=$(id);let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;document.querySelector('.ring').appendChild(e);e.classList.remove('outside','walking');if(x<=23){if(id==='mickey'){e.style.left='8%';e.style.right='auto'}else{e.style.left='auto';e.style.right='8%'}e.style.top=Math.max(24,Math.min(68,24+(y-14)/72*44))+'%'}else if(x>=77){if(id==='mickey'){e.style.left='82%';e.style.right='auto'}else{e.style.left='auto';e.style.right='8%'}e.style.top=Math.max(24,Math.min(68,24+(y-14)/72*44))+'%'}else if(y<=30||y>=70){const sideX=Math.max(3,Math.min(82,3+(x-12)/76*79));if(id==='mickey'){e.style.left=sideX+'%';e.style.right='auto'}else{e.style.left='auto';e.style.right=(100-sideX)+'%'}e.style.top=y<=30?'24%':'68%'}syncOutsideCamera()}
 function moveFighter(id,dx,dy=0){
  const e=$(id),outside=e.classList.contains('outside');
  if(outside){
-  let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
+  let x=parseFloat(e.style.left)||20,y=parseFloat(e.style.top)||88;
   let nx=Math.max(5,Math.min(95,x+dx*4.5)),ny=Math.max(5,Math.min(96,y+dy*5));
-  // Four connected perimeter lanes. Never allow a step into the ring's footprint.
-  const cutsAcrossRing=nx>22&&nx<78&&ny>22&&ny<78&&ny<82;
-  if(cutsAcrossRing){nx=x;ny=y}
-  // Keep the wrestler between the mat edge and the barricades.
+  // Keep a continuous route around the ring: when UP/DOWN meets the ring,
+  // guide the wrestler around the nearest side instead of freezing the control.
+  const entersRing=nx>22&&nx<78&&ny>22&&ny<78;
+  if(entersRing&&dy!==0){nx=x<50?20:80;ny=Math.max(5,Math.min(96,y+dy*4.5))}
+  else if(entersRing){nx=x;ny=y}
+  // Keep the far-right entrance-ramp footprint clear while preserving the front lane.
+  if(nx>78&&ny>78&&ny<97){nx=78}
   nx=Math.max(5,Math.min(95,nx));ny=Math.max(5,Math.min(96,ny));
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
