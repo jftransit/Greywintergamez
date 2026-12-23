@@ -1,87 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#09090d">
-<title>Greywintergamez — Main Event</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090d"><title>Greywintergamez — Fight Night</title>
 <style>
-:root{--gold:#f6c445;--red:#e43c42;--blue:#3c83dc;--ink:#09090d}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;background:var(--ink);color:#fff;font-family:Arial,Helvetica,sans-serif}
-body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
-.game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 32%,#34313b 0,#17151d 42%,#09090d 78%)}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ffffff20;background:#07070bd9}
-.brand{font-weight:900;letter-spacing:2px;font-size:clamp(17px,3vw,24px)}
-.brand span{color:var(--gold)}
-.event{font-size:11px;letter-spacing:2px;color:#c5c0ca;text-transform:uppercase}
-.arena{position:relative;flex:1;min-height:450px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 3vw}
-.spotlight{position:absolute;inset:0 10% 22%;background:linear-gradient(115deg,transparent 25%,#fff1 48%,transparent 70%),radial-gradient(ellipse at 50% 15%,#fff2,transparent 60%);pointer-events:none}
-.crowd{position:absolute;left:0;right:0;top:8%;height:45%;display:grid;grid-template-columns:repeat(26,1fr);grid-auto-rows:22px;gap:4px 2px;padding:0 2vw;opacity:.9;overflow:hidden}
-.person{width:clamp(7px,1.4vw,14px);height:clamp(7px,1.4vw,14px);border-radius:50%;background:var(--c);position:relative;justify-self:center;box-shadow:0 9px 0 -2px var(--c)}
-.sign{position:absolute;top:12%;left:50%;transform:translateX(-50%) rotate(-2deg);padding:8px 18px;background:#18151b;border:2px solid var(--gold);color:var(--gold);font-weight:900;letter-spacing:3px;font-size:clamp(10px,2vw,16px);white-space:nowrap;box-shadow:0 5px 20px #000}
-.ring-wrap{position:relative;width:min(88vw,900px);height:clamp(230px,42vw,390px);margin:0 auto 20px;z-index:2}
-.ring-floor{position:absolute;left:7%;right:7%;top:25%;bottom:0;background:linear-gradient(145deg,#d5d5d8,#8c8b94 55%,#5b5962);border:9px solid #292831;box-shadow:0 18px 25px #0009;transform:perspective(700px) rotateX(12deg);border-radius:5px}
-.canvas-mark{position:absolute;inset:12%;border:2px solid #55535c;opacity:.5}
-.rope{position:absolute;left:2%;right:2%;height:8px;border:2px solid #d8d8df;border-radius:8px;background:linear-gradient(#fff,#aeb2bc);box-shadow:0 2px 5px #0008;z-index:4}
-.rope.one{top:29%}.rope.two{top:48%}.rope.three{top:67%}
-.post{position:absolute;top:21%;bottom:0;width:13px;background:linear-gradient(90deg,#888,#eee,#555);z-index:5;border-radius:4px;box-shadow:2px 3px 5px #0008}
-.post.p1{left:1%}.post.p2{right:1%}
-.corner{position:absolute;top:25%;width:30px;height:23px;background:var(--red);border:2px solid #f4a1a1;z-index:6;border-radius:4px}
-.corner.c1{left:0}.corner.c2{right:0;background:var(--blue);border-color:#a5caff}
-.referee{position:absolute;z-index:3;left:50%;top:39%;transform:translate(-50%,-50%);width:46px;height:92px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(2px 5px 3px #0007)}
-.head{width:24px;height:24px;border-radius:50%;background:#c98f69;border:2px solid #392b28}
-.body-ref{width:35px;height:38px;margin-top:2px;background:repeating-linear-gradient(90deg,#eee 0 6px,#222 6px 12px);border:2px solid #24232a;border-radius:7px}
-.arms{position:absolute;top:32px;width:58px;height:9px;background:#c98f69;border-radius:8px;transform:rotate(-8deg)}
-.legs{display:flex;gap:7px}.legs i{display:block;width:9px;height:28px;background:#222;border-radius:5px}
-.ref-label{position:absolute;top:calc(39% + 54px);left:50%;transform:translateX(-50%);z-index:7;font-size:9px;letter-spacing:1px;color:#17151a;background:#fff;padding:2px 5px;font-weight:900}
-.apron{position:absolute;bottom:-3px;left:9%;right:9%;height:27%;background:linear-gradient(90deg,#19171e,#33303a,#19171e);clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);z-index:1;border-top:5px solid var(--gold)}
-.apron:after{content:"GW";position:absolute;inset:8px;text-align:center;font-weight:1000;letter-spacing:7px;font-size:clamp(20px,4vw,40px);color:#ffffff35}
-.stage-bottom{position:relative;z-index:8;background:linear-gradient(180deg,#111018,#08080c);padding:12px 14px 18px;border-top:1px solid #ffffff20}
-.status{text-align:center;color:#d5d1da;font-size:12px;letter-spacing:1px;margin-bottom:10px}
-.status strong{color:var(--gold)}
-.controls{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.2fr;gap:9px;max-width:650px;margin:auto}
-.control{border:1px solid #ffffff35;border-radius:12px;background:linear-gradient(#302d37,#17151c);color:#fff;min-height:54px;font-size:13px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 0 #050507;touch-action:manipulation}
-.control:active{transform:translateY(3px);box-shadow:0 1px 0 #050507}
-.control.attack{background:linear-gradient(#a72e36,#641b22);border-color:#f06b70}
-.control.defend{background:linear-gradient(#315f9d,#1b365b);border-color:#78a9e9}
-.footer{text-align:center;color:#77717e;font-size:10px;padding-top:12px;letter-spacing:1px}
-@media(max-width:560px){.arena{min-height:430px}.crowd{grid-template-columns:repeat(19,1fr);top:9%;height:42%}.ring-wrap{width:96vw;height:290px;margin-bottom:15px}.controls{grid-template-columns:1fr 1fr}.control{min-height:48px}.event{font-size:9px}}
-</style>
-</head>
-<body>
-<div class="game">
-<header class="topbar"><div class="brand">GREYWINTER<span>GAMEZ</span></div><div class="event">The Main Event</div></header>
-<main class="arena">
-<div class="spotlight"></div>
-<div class="crowd" id="crowd" aria-hidden="true"></div>
-<div class="sign">WELCOME TO THE FIGHT NIGHT</div>
-<div class="ring-wrap" aria-label="Wrestling ring with referee and audience">
-<div class="ring-floor"><div class="canvas-mark"></div></div>
-<div class="referee"><div class="head"></div><div class="arms"></div><div class="body-ref"></div><div class="legs"><i></i><i></i></div></div>
-<div class="ref-label">REFEREE</div>
-<div class="rope one"></div><div class="rope two"></div><div class="rope three"></div>
-<div class="post p1"></div><div class="post p2"></div>
-<div class="corner c1"></div><div class="corner c2"></div>
-<div class="apron"></div>
-</div>
-</main>
-<section class="stage-bottom">
-<div class="status"><strong>RING READY</strong> — Fighters coming soon</div>
-<div class="controls">
-<button class="control" type="button" data-action="move-left">◀ MOVE</button>
-<button class="control" type="button" data-action="move-right">MOVE ▶</button>
-<button class="control attack" type="button" data-action="attack">PUNCH</button>
-<button class="control defend" type="button" data-action="block">BLOCK</button>
-</div>
-<div class="footer">SIMPLE CONTROLS · BIG FIGHTS · GREYW INTER GAMEZ</div>
+*{box-sizing:border-box}html,body{margin:0;background:#09090d;color:#fff;font-family:Arial,sans-serif}body{min-height:100vh;min-height:100dvh}.game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#403946,#17151d 55%,#08080c)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#08080ddd;border-bottom:1px solid #ffffff25}.brand{font-weight:1000;letter-spacing:2px}.brand span{color:#f6c445}.event{font-size:10px;letter-spacing:2px;color:#c9c3cf}
+.scoreboard{padding:10px 14px 5px;display:grid;grid-template-columns:1fr 1fr;gap:14px;z-index:5}.fighter-info{min-width:0}.fighter-name{font-size:13px;font-weight:900;margin-bottom:5px}.fighter-info.right{text-align:right}.bar{height:14px;background:#3c3035;border:1px solid #ffffff60;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#ff4545,#bd111e);transition:width .25s}.right .fill{background:linear-gradient(90deg,#48d66d,#178c43)}.bar-label{font-size:9px;color:#c6bfca;margin-top:3px;letter-spacing:1px}
+.arena{position:relative;flex:1;min-height:390px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:15px}.crowd{position:absolute;inset:4% 0 35%;display:grid;grid-template-columns:repeat(22,1fr);grid-auto-rows:22px;gap:3px;overflow:hidden;padding:0 7px}.person{width:10px;height:10px;border-radius:50%;background:var(--c);justify-self:center;box-shadow:0 8px 0 -2px var(--c)}.sign{position:absolute;top:8%;left:50%;transform:translateX(-50%);white-space:nowrap;border:2px solid #f6c445;background:#19151d;padding:7px 15px;color:#f6c445;font-size:clamp(10px,2vw,15px);font-weight:1000;letter-spacing:2px;z-index:1}
+.ring{position:relative;width:min(94vw,850px);height:clamp(245px,48vw,370px);z-index:2}.floor{position:absolute;left:6%;right:6%;top:24%;bottom:0;background:linear-gradient(145deg,#dddde1,#96949d 60%,#5b5962);border:9px solid #292831;box-shadow:0 15px 20px #0009;transform:perspective(700px) rotateX(12deg)}.rope{position:absolute;left:1%;right:1%;height:7px;border:1px solid #eee;border-radius:8px;background:#cfd0d5;z-index:6;box-shadow:0 2px 5px #0009}.r1{top:29%}.r2{top:49%}.r3{top:69%}.post{position:absolute;top:22%;bottom:0;width:12px;background:linear-gradient(90deg,#777,#eee,#555);z-index:7}.post.l{left:0}.post.r{right:0}.pad{position:absolute;top:24%;height:22px;width:27px;background:#c52c37;border:2px solid #ff9ca2;z-index:8}.pad.l{left:0}.pad.r{right:0;background:#286ac0;border-color:#a4ceff}
+.ref{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;flex-direction:column}.refhead{width:18px;height:18px;border-radius:50%;background:#c88f6c}.refbody{width:26px;height:34px;background:repeating-linear-gradient(90deg,#fff 0 5px,#222 5px 10px);border-radius:5px}.reflegs{display:flex;gap:5px}.reflegs i{width:7px;height:19px;background:#222}
+.fighter{position:absolute;top:34%;width:76px;height:125px;z-index:4;transition:left .16s, right .16s,transform .15s;filter:drop-shadow(2px 5px 3px #0008)}.mickey{left:18%}.cena{right:18%}.mouse-ears{position:absolute;top:0;left:12px;width:52px;height:37px}.ear{position:absolute;width:28px;height:28px;border-radius:50%;background:#111;border:3px solid #000}.ear:first-child{left:0}.ear:last-child{right:0}.mouse-face{position:absolute;top:13px;left:16px;width:44px;height:43px;border-radius:48%;background:#171717;border:3px solid #050505;z-index:2}.mouse-face:before,.mouse-face:after{content:"";position:absolute;top:13px;width:13px;height:20px;background:#fff;border-radius:50%}.mouse-face:before{left:6px}.mouse-face:after{right:6px}.mouse-face i{position:absolute;bottom:5px;left:13px;width:14px;height:7px;background:#ed343b;border-radius:50%}.mouse-shorts{position:absolute;top:54px;left:12px;width:52px;height:38px;background:#df1729;border:3px solid #8c0b19;border-radius:10px 10px 14px 14px}.mouse-shorts:after{content:"";position:absolute;left:8px;top:8px;width:9px;height:9px;background:#fff;border-radius:50%;box-shadow:22px 0 #fff}.glove{position:absolute;top:58px;width:20px;height:20px;background:#fff;border-radius:50%;border:2px solid #bbb}.glove.l{left:0}.glove.r{right:0}.mouse-legs{position:absolute;top:88px;left:20px;display:flex;gap:14px}.mouse-legs i{width:9px;height:22px;background:#171717;border-radius:4px}.shoe{position:absolute;top:106px;left:12px;width:25px;height:12px;background:#fff;border-radius:10px}.shoe.two{left:43px}
+.cena-head{position:absolute;top:7px;left:25px;width:29px;height:29px;border-radius:45%;background:#c78d67;border:2px solid #704a37}.hair{position:absolute;top:4px;left:27px;width:25px;height:8px;background:#40302a;border-radius:50%}.cena-body{position:absolute;top:34px;left:10px;width:58px;height:47px;background:#2c75c9;border:3px solid #174b88;border-radius:9px}.cena-body:after{content:"U C";position:absolute;left:10px;top:12px;font-size:14px;font-weight:1000;color:#fff}.cena-arm{position:absolute;top:40px;width:19px;height:42px;background:#c78d67;border:2px solid #80573f;border-radius:10px}.cena-arm.l{left:0;transform:rotate(18deg)}.cena-arm.r{right:0;transform:rotate(-18deg)}.cena-shorts{position:absolute;top:78px;left:12px;width:55px;height:30px;background:#263a58;border-radius:3px 3px 8px 8px}.cena-legs{position:absolute;top:104px;left:20px;display:flex;gap:19px}.cena-legs i{width:12px;height:19px;background:#c78d67}.cena-shoes{position:absolute;top:119px;left:12px;width:25px;height:8px;background:#222}.cena-shoes.two{left:43px}
+.name-tag{position:absolute;top:calc(34% + 126px);font-size:10px;font-weight:1000;letter-spacing:1px;background:#111;padding:3px 7px;border:1px solid #ffffff50;z-index:9}.name-tag.m{left:15%}.name-tag.c{right:13%}
+.apron{position:absolute;bottom:-1px;left:8%;right:8%;height:22%;background:linear-gradient(90deg,#16141b,#39343f,#16141b);clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);border-top:5px solid #f6c445;z-index:3}.apron:after{content:"GREYWINTER FIGHT NIGHT";position:absolute;top:9px;left:0;right:0;text-align:center;font-size:clamp(10px,2vw,18px);font-weight:1000;letter-spacing:3px;color:#ffffff70}
+.bottom{background:#0b0a10;border-top:1px solid #ffffff25;padding:10px 13px 15px;z-index:10}.stamina-wrap{max-width:520px;margin:0 auto 9px}.stamina-top{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:4px}.stamina-bar{height:9px;background:#333;border-radius:10px;overflow:hidden}.stamina-fill{height:100%;width:0;background:linear-gradient(90deg,#f3d33f,#ff8b26);transition:width .2s}.message{text-align:center;min-height:18px;font-size:11px;color:#eee;margin:3px 0 9px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:600px;margin:auto}.btn{min-height:53px;border:1px solid #ffffff40;border-radius:12px;color:#fff;background:linear-gradient(#37333e,#18151d);font-size:12px;font-weight:1000;box-shadow:0 4px 0 #030305;touch-action:manipulation}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #030305}.btn.hit{background:linear-gradient(#b93640,#691923);border-color:#f08085}.btn.block{background:linear-gradient(#315f9d,#1b365b);border-color:#78a9e9}.btn.power{background:linear-gradient(#a66c17,#5a350a);border-color:#ffcf65}.btn:disabled{opacity:.42}.hint{text-align:center;color:#88818e;font-size:9px;margin-top:9px;letter-spacing:.5px}
+@media(max-width:560px){.arena{min-height:365px}.crowd{grid-template-columns:repeat(18,1fr)}.ring{height:270px;width:98vw}.fighter{transform:scale(.88);transform-origin:bottom center}.mickey{left:12%}.cena{right:12%}.name-tag.m{left:9%}.name-tag.c{right:8%}.controls{gap:6px}.btn{min-height:49px;font-size:11px}}
+</style></head>
+<body><div class="game">
+<header><div class="brand">GREYWINTER<span>GAMEZ</span></div><div class="event">THE MAIN EVENT</div></header>
+<section class="scoreboard">
+<div class="fighter-info"><div class="fighter-name">🐭 MICKEY MOUSE</div><div class="bar"><div class="fill" id="mHealth"></div></div><div class="bar-label" id="mHealthText">HEALTH 100%</div></div>
+<div class="fighter-info right"><div class="fighter-name">JOHN CENA 💪</div><div class="bar"><div class="fill" id="cHealth"></div></div><div class="bar-label" id="cHealthText">HEALTH 100%</div></div>
 </section>
-</div>
+<main class="arena"><div class="crowd" id="crowd"></div><div class="sign">WELCOME TO THE FIGHT NIGHT</div>
+<div class="ring"><div class="floor"></div>
+<div class="ref"><div class="refhead"></div><div class="refbody"></div><div class="reflegs"><i></i><i></i></div></div>
+<div class="fighter mickey" id="mickey"><div class="mouse-ears"><i class="ear"></i><i class="ear"></i></div><div class="mouse-face"><i></i></div><div class="mouse-shorts"></div><i class="glove l"></i><i class="glove r"></i><div class="mouse-legs"><i></i><i></i></div><i class="shoe"></i><i class="shoe two"></i></div>
+<div class="fighter cena" id="cena"><div class="hair"></div><div class="cena-head"></div><div class="cena-body"></div><i class="cena-arm l"></i><i class="cena-arm r"></i><div class="cena-shorts"></div><div class="cena-legs"><i></i><i></i></div><i class="cena-shoes"></i><i class="cena-shoes two"></i></div>
+<div class="name-tag m">MICKEY</div><div class="name-tag c">CENA</div>
+<div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div><div class="post l"></div><div class="post r"></div><div class="pad l"></div><div class="pad r"></div><div class="apron"></div></div></main>
+<section class="bottom"><div class="stamina-wrap"><div class="stamina-top"><span>⚡ POWER STAMINA</span><span id="staminaText">0 / 100</span></div><div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div></div>
+<div class="message" id="message">Mickey vs John Cena — tap PUNCH to build stamina!</div>
+<div class="controls"><button class="btn" id="left">◀ MOVE</button><button class="btn" id="right">MOVE ▶</button><button class="btn hit" id="punch">👊 PUNCH</button><button class="btn block" id="block">🛡 BLOCK</button><button class="btn power" id="power" disabled>⚡ POWER PUNCH</button><button class="btn" id="restart">↻ RESTART</button></div>
+<div class="hint">PUNCH TO BUILD STAMINA · WHEN FULL, UNLEASH POWER PUNCH · BLOCK TO PROTECT MICKEY</div></section></div>
 <script>
-const crowd=document.getElementById('crowd');
-const colors=['#26232c','#3d3540','#6a4a43','#343e55','#8a6a4d','#4b4a52'];
-for(let i=0;i<247;i++){const p=document.createElement('i');p.className='person';p.style.setProperty('--c',colors[Math.floor(Math.random()*colors.length)]);crowd.appendChild(p)}
-document.querySelectorAll('.control').forEach(button=>button.addEventListener('click',()=>{const status=document.querySelector('.status');status.innerHTML='<strong>RING READY</strong> — Add your fighters to activate the controls.';button.blur()}));
-</script>
-</body>
-</html>
+const crowd=document.getElementById('crowd'),colors=['#26232c','#3d3540','#6a4a43','#343e55','#8a6a4d','#4b4a52'];for(let i=0;i<198;i++){let p=document.createElement('i');p.className='person';p.style.setProperty('--c',colors[Math.floor(Math.random()*colors.length)]);crowd.appendChild(p)}
+let mh=100,ch=100,st=0,blocking=false,over=false,playerX=18,cenaX=18,aiTimer;
+const $=id=>document.getElementById(id),msg=t=>$('message').textContent=t;
+function update(){ $('mHealth').style.width=mh+'%';$('cHealth').style.width=ch+'%';$('mHealthText').textContent='HEALTH '+mh+'%';$('cHealthText').textContent='HEALTH '+ch+'%';$('staminaFill').style.width=st+'%';$('staminaText').textContent=st+' / 100';$('power').disabled=st<100||over; $('mickey').style.left=playerX+'%';$('cena').style.right=cenaX+'%'}
+function finish(){over=true;clearInterval(aiTimer);msg(mh<=0?'JOHN CENA WINS! Tap RESTART to fight again.':'MICKEY WINS! Tap RESTART for a rematch!');document.querySelectorAll('.btn').forEach(b=>{if(b.id!=='restart')b.disabled=true})}
+function hitCena(dmg){ch=Math.max(0,ch-dmg);$('cena').style.transform='translateX(8px) rotate(5deg)';setTimeout(()=>$('cena').style.transform='',180);if(ch===0)finish();update()}
+function punch(){if(over)return;hitCena(8);st=Math.min(100,st+22);msg('Nice hit! Power stamina is building.');update()}
+function power(){if(over||st<100)return;st=0;hitCena(32);msg(ch===0?'What a finish!':'POWER PUNCH! Huge hit!');update()}
+function attackAI(){if(over)return;if(blocking){msg('Great block! Cena could not hurt Mickey.');return}mh=Math.max(0,mh-7);$('mickey').style.transform='translateX(-7px) rotate(-5deg)';setTimeout(()=>$('mickey').style.transform='',180);if(mh===0)finish();else msg('Cena landed a hit! Punch back or BLOCK.');update()}
+$('left').onclick=()=>{if(!over){playerX=Math.max(7,playerX-5);update()}};$('right').onclick=()=>{if(!over){playerX=Math.min(43,playerX+5);update()}};
+$('punch').onclick=punch;$('power').onclick=power;
+$('block').onpointerdown=()=>{if(!over){blocking=true;$('block').textContent='🛡 BLOCKING';msg('Mickey is blocking!')}};$('block').onpointerup=$('block').onpointerleave=()=>{blocking=false;$('block').textContent='🛡 BLOCK'};
+$('restart').onclick=()=>{mh=100;ch=100;st=0;blocking=false;over=false;playerX=18;cenaX=18;document.querySelectorAll('.btn').forEach(b=>b.disabled=false);$('block').textContent='🛡 BLOCK';msg('New match! Tap PUNCH to build stamina.');update();clearInterval(aiTimer);aiTimer=setInterval(attackAI,3200)};
+update();aiTimer=setInterval(attackAI,3200);
+</script></body></html>
