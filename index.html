@@ -632,6 +632,159 @@ header{min-width:0;gap:8px;overflow:visible}
 @media(min-width:561px){.hint{margin-bottom:96px!important}}
 
 
+
+/* RETRO ARCADE ARENA: grounded ring, blue ringside floor, crowd and barricades */
+.arena{
+ background:
+  radial-gradient(ellipse at 50% 12%,#273b59 0%,#10223e 48%,#080e1c 100%)!important;
+ perspective:1100px;
+ isolation:isolate;
+}
+.arena:before{
+ content:"";position:absolute;inset:0 0 0;z-index:0;pointer-events:none;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 22px,#ffffff08 23px 24px),
+  repeating-linear-gradient(90deg,transparent 0 26px,#00000012 27px 28px);
+}
+.arena:after{
+ content:"";position:absolute;left:0;right:0;top:0;height:29%;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 50% 100%,#d7b08b35,transparent 72%),
+  repeating-linear-gradient(90deg,#111827 0 4px,#263b5c 4px 8px,#111827 8px 12px);
+ border-bottom:5px solid #405779;
+ box-shadow:0 7px 12px #000a;
+}
+.crowd{
+ inset:1% 1% 67%!important;z-index:1!important;
+ grid-template-columns:repeat(36,1fr)!important;
+ grid-auto-rows:10px!important;gap:2px 1px!important;
+ padding:2px 3px!important;overflow:hidden;
+ transform:none!important;
+ background:linear-gradient(180deg,#080b14,#25212a 75%,#34435c);
+ border-bottom:5px solid #667c9e;
+ filter:contrast(1.2) saturate(1.25);
+}
+.person{
+ width:6px!important;height:7px!important;border-radius:2px 2px 1px 1px!important;
+ box-shadow:0 4px 0 1px var(--c),0 7px 1px #000!important;
+ image-rendering:pixelated;opacity:1!important;
+}
+.ringside-zone{
+ opacity:1!important;z-index:1!important;
+}
+.black-mat{
+ inset:27% 2% 5%!important;
+ background:
+  repeating-linear-gradient(0deg,#0752ad 0 18px,#06428f 19px 21px),
+  linear-gradient(135deg,#0871d4,#03408a)!important;
+ border:0!important;
+ box-shadow:inset 0 0 0 5px #12315c,inset 0 0 25px #00152f!important;
+}
+.barricade{
+ display:block!important;z-index:6!important;
+ background:repeating-linear-gradient(90deg,#b6c4d8 0 3px,#516782 3px 7px,#192b48 7px 10px)!important;
+ border:2px solid #1a2943!important;
+ box-shadow:0 3px 5px #000b!important;
+}
+.barricade.top,.barricade.bottom{left:1%!important;right:1%!important;height:10px!important}
+.barricade.top{top:29%!important}
+.barricade.bottom{bottom:5%!important}
+.barricade.left,.barricade.right{width:10px!important;top:31%!important;bottom:7%!important}
+.barricade.left{left:1%!important}.barricade.right{right:1%!important}
+.entrance-ramp{display:none!important}
+.arena:not(.outside-view) .ring{
+ width:min(82vw,650px)!important;
+ height:clamp(225px,34vw,300px)!important;
+ flex:0 0 clamp(225px,34vw,300px)!important;
+ transform:perspective(950px) rotateX(4deg)!important;
+ transform-origin:center center!important;
+ z-index:4!important;
+ filter:drop-shadow(0 17px 12px #000c);
+}
+.arena:not(.outside-view) .floor{
+ left:5%!important;right:5%!important;top:21%!important;bottom:9%!important;
+ background:
+  repeating-linear-gradient(0deg,#d6d8e5 0 3px,#c5c9d8 4px 5px),
+  linear-gradient(145deg,#e6e8f1,#9ea9c3)!important;
+ border:8px solid #26334d!important;
+ box-shadow:inset 0 0 0 3px #eef1fa,0 12px 0 #192943,0 18px 16px #000b!important;
+ transform:perspective(700px) rotateX(7deg)!important;
+}
+.arena:not(.outside-view) .rope{
+ left:1%!important;right:1%!important;height:6px!important;
+ background:linear-gradient(180deg,#f8f8ff,#aebbd0 50%,#fff)!important;
+ border:1px solid #566b8b!important;border-radius:1px!important;
+ box-shadow:0 3px 3px #000b!important;z-index:9!important;
+}
+.arena:not(.outside-view) .r1{top:29%!important}
+.arena:not(.outside-view) .r2{top:49%!important}
+.arena:not(.outside-view) .r3{top:69%!important}
+.arena:not(.outside-view) .post{
+ top:19%!important;bottom:7%!important;width:13px!important;
+ background:linear-gradient(90deg,#17233a,#9bb0d0 35%,#263a5d 70%,#0c1729)!important;
+ border:2px solid #101d33;z-index:11!important;
+ box-shadow:3px 0 5px #0009!important;
+}
+.arena:not(.outside-view) .pad{
+ top:20%!important;width:28px!important;height:25px!important;
+ border:3px solid #e0e8f5!important;box-shadow:0 3px 5px #000b!important;
+ z-index:12!important;border-radius:2px!important;
+}
+.arena:not(.outside-view) .apron{
+ left:5%!important;right:5%!important;bottom:0!important;height:19%!important;
+ background:linear-gradient(180deg,#a80f26,#610b1a 55%,#280812)!important;
+ border-top:5px solid #c5cbd8!important;
+ box-shadow:0 10px 12px #000c!important;
+ z-index:8!important;
+}
+.arena:not(.outside-view) .apron:after{
+ content:"FIGHT NIGHT"!important;top:5px!important;color:#fff!important;
+ font-size:clamp(11px,2.4vw,19px)!important;letter-spacing:3px!important;
+ text-shadow:2px 2px #111!important;
+}
+.arena:not(.outside-view) .fighter{
+ z-index:10!important;filter:drop-shadow(2px 5px 2px #000b)!important;
+ image-rendering:pixelated;
+}
+.arena:not(.outside-view) .fighter:after{
+ content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:9px;
+ border-radius:50%;background:#07101d99;filter:blur(2px);
+ z-index:-1;pointer-events:none;
+}
+.arena:not(.outside-view) .ref{z-index:10!important}
+.arena:not(.outside-view) .ringside-table{
+ bottom:2%!important;left:7%!important;width:24%!important;height:29px!important;
+ border:3px solid #aabbd4!important;border-radius:2px!important;
+ background:linear-gradient(#31415e,#0a1325)!important;
+ box-shadow:0 5px 8px #000c!important;z-index:13!important;
+}
+.arena:not(.outside-view) .ringside-table:before{
+ content:"ANNOUNCERS"!important;font-size:8px!important;padding-top:7px!important;
+}
+.arena:not(.outside-view) .fan-sign{
+ z-index:2!important;top:32%!important;background:#17243c!important;
+ border-radius:1px!important;box-shadow:2px 3px 0 #050a14!important;
+}
+.arena:not(.outside-view) .sign{
+ top:2%!important;z-index:5!important;
+ background:#101b31!important;border:2px solid #e5bd58!important;
+ box-shadow:0 3px 8px #000b!important;
+}
+@media(max-width:560px){
+ .arena:not(.outside-view) .ring{
+  width:92vw!important;height:255px!important;flex-basis:255px!important;
+  transform:perspective(950px) rotateX(4deg)!important;
+ }
+ .arena:not(.outside-view) .floor{top:20%!important;bottom:9%!important}
+ .arena:not(.outside-view) .post{top:18%!important;bottom:7%!important}
+ .arena:not(.outside-view) .pad{top:19%!important}
+ .arena:not(.outside-view) .apron{height:18%!important}
+ .arena:not(.outside-view) .ringside-table{left:4%!important;width:27%!important;bottom:1%!important}
+ .crowd{inset:1% 1% 67%!important;grid-template-columns:repeat(28,1fr)!important;grid-auto-rows:9px!important}
+ .black-mat{inset:27% 1% 5%!important}
+ .barricade.top{top:29%!important}
+}
+
 /* Layout refresh: scrollable setup page, full controls, reserved black game slot */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 body{position:static;inset:auto;touch-action:pan-y}
