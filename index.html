@@ -54,6 +54,13 @@ function hitOpponent(d){
  setOHP(Math.max(0,oHP()-d));animateHit(playerChoice,opId());
  if(oHP()===0)knockDown();update()
 }
+function placeNextTo(attackerId,targetId){
+ const ring=$('.ring').getBoundingClientRect(),a=$(attackerId),t=$(targetId);
+ const ar=a.getBoundingClientRect(),tr=t.getBoundingClientRect();
+ let left=ar.left<=tr.left?tr.left-ring.left-ar.width-5:tr.right-ring.left+5;
+ left=Math.max(2,Math.min(ring.width-ar.width-2,left));
+ a.style.right='auto';a.style.left=(left/ring.width*100)+'%';
+}
 function closePlayer(){placeNextTo(playerChoice,opId())}
 function punch(){if(!started||over||cenaDown)return;lastPunch=Date.now();closePlayer();setTimeout(()=>hitOpponent(comebackMode?4:5),190);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
 function power(){if(!started||over||st<100||cenaDown)return;st=0;closePlayer();setTimeout(()=>hitOpponent(comebackMode?17:20),190);msg('POWER PUNCH!');update()}
