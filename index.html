@@ -31,6 +31,18 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 @keyframes altSwing{0%,100%{translate:0 0}40%{translate:20px -2px;rotate:-9deg}75%{translate:8px 0;rotate:5deg}}
 @keyframes altRecoil{0%,100%{translate:0 0}45%{translate:17px 0;rotate:12deg;filter:brightness(1.8)}}
 .fighter{transition:left .32s,right .32s,translate .3s,filter .25s}
+
+/* Broadcast-style arena lighting and a denser, deeper crowd */
+.arena{background:radial-gradient(ellipse at 50% 22%,#51445b 0%,#25202d 48%,#100e16 82%);perspective:900px}
+.arena:before,.arena:after{content:"";position:absolute;top:0;width:34%;height:47%;pointer-events:none;z-index:0;opacity:.22;background:linear-gradient(115deg,transparent 18%,#fff 49%,transparent 76%);filter:blur(13px)}
+.arena:before{left:0;transform:rotate(7deg)}.arena:after{right:0;transform:scaleX(-1) rotate(7deg)}
+.crowd{inset:3% 0 34%;grid-template-columns:repeat(25,1fr);grid-auto-rows:19px;gap:2px;transform:perspective(500px) rotateX(-5deg);transform-origin:top}
+.person{width:7px;height:7px;border-radius:50% 50% 45% 45%;box-shadow:0 5px 0 1px var(--c),0 9px 2px -1px #09080d;opacity:.9;filter:drop-shadow(0 0 2px #ffffff20)}
+.fighter.swing,.fighter.attack{animation:contactSwing .62s cubic-bezier(.2,.8,.2,1)}
+.fighter.recoil{animation:contactRecoil .55s ease-out}
+@keyframes contactSwing{0%,100%{translate:0 0;rotate:0}30%{translate:13px -3px;rotate:-5deg}65%{translate:30px 1px;rotate:5deg}}
+@keyframes contactRecoil{0%,100%{translate:0 0;filter:brightness(1)}40%{translate:20px 0;rotate:8deg;filter:brightness(1.9)}}
+.glove{transition:translate .38s,scale .38s}.cena-arm{transition:translate .38s,rotate .38s}
 </style></head>
 <body><div class="game">
 <header><div class="brand">GREYWINTER<span>GAMEZ</span></div><div class="event">THE MAIN EVENT</div></header>
