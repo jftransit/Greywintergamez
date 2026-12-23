@@ -286,6 +286,24 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 .arena.outside-view .ringside-walker-layer{z-index:12!important}
 .arena.outside-view .ringside-walker-layer .fighter{z-index:14!important}
 
+
+/* Correct wrestler scale and keep the entire ringside route inside the black mat. */
+.ringside-walker-layer .fighter.outside,
+.ringside-walker-layer .fighter.outside.alt{
+ width:58px!important;height:98px!important;
+ transform:scale(.62)!important;
+ transform-origin:center bottom!important;
+ z-index:14!important;
+}
+@media(max-width:560px){
+ .ringside-walker-layer .fighter.outside,
+ .ringside-walker-layer .fighter.outside.alt{
+  width:58px!important;height:98px!important;
+  transform:scale(.58)!important;
+  transform-origin:center bottom!important;
+ }
+}
+
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
@@ -346,9 +364,9 @@ function createOnlineRoom(){if(!window.Peer){onlineStatus('Online connection ser
 function joinOnlineRoom(){const id=($('roomCode').value.trim()||new URLSearchParams(location.search).get('join')||'').trim();if(!id){onlineStatus('Open your friend’s invite link, or enter their room code and tap JOIN.');return}if(!window.Peer){onlineStatus('Online connection service did not load. Refresh this page and try again.');return}if(peer)peer.destroy();conn=null;peerConnected=false;onlineRole='guest';onlineStatus('Connecting to host… keep this page open.');peer=new Peer(undefined,peerOptions());const p=peer;p.on('open',()=>{onlineStatus('Found game service. Contacting host…');conn=p.connect(id,{reliable:true,serialization:'json'});wireOnlineConnection(conn,'guest')});p.on('error',e=>onlineStatus('Could not join ('+(e&&e.type?e.type:'network')+'). Ask host to create a fresh room and resend the link.'));setTimeout(()=>{if(p===peer&&!peerConnected&&onlineRole==='guest'&&(!conn||!conn.open))onlineStatus('Still connecting. Host must keep the CREATE ROOM page open. Try a fresh room link if this continues.')},15000)}
 function fighterPosition(id){const e=$(id);return {left:e.style.left||'',right:e.style.right||'',top:e.style.top||'',outside:e.classList.contains('outside')}}
 function ensureRingsideLayer(){let layer=$('ringsideWalkerLayer');if(!layer){layer=document.createElement('div');layer.id='ringsideWalkerLayer';layer.className='ringside-walker-layer';document.querySelector('.arena').prepend(layer)}return layer}
-function enterRingside(id){const e=$(id),layer=ensureRingsideLayer();if(e.parentElement!==layer){layer.appendChild(e);e.style.left='50%';e.style.right='auto';e.style.top='80%'}e.classList.add('outside');syncOutsideCamera()}
+function enterRingside(id){const e=$(id),layer=ensureRingsideLayer();if(e.parentElement!==layer){layer.appendChild(e);e.style.left='50%';e.style.right='auto';e.style.top='88%'}e.classList.add('outside');syncOutsideCamera()}
 function returnToRing(id){const e=$(id);document.querySelector('.ring').appendChild(e);e.classList.remove('outside','walking');e.style.left='';e.style.right='';e.style.top='';syncOutsideCamera()}
-function moveFighter(id,dx,dy=0){const e=$(id),outside=e.classList.contains('outside');if(outside){let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||80;let nx=Math.max(4,Math.min(96,x+dx*4.5)),ny=Math.max(6,Math.min(94,y+dy*5));const inRing=nx>20&&nx<80&&ny>28&&ny<72;if(inRing){if(dx)ny=y<50?27:73;else nx=x<50?19:81}else{x=nx;y=ny}e.style.left=x+'%';e.style.right='auto';e.style.top=y+'%';syncOutsideCamera()}else{let x=id==='mickey'?(parseFloat(e.style.left)||18):(parseFloat(e.style.right)||18);if(dx){if(id==='mickey'){e.style.right='auto';e.style.left=Math.max(3,Math.min(82,x+dx*4))+'%'}else{e.style.left='auto';e.style.right=Math.max(3,Math.min(82,x-dx*4))+'%'}}if(dy){let y=parseFloat(e.style.top)||31;e.style.top=Math.max(24,Math.min(68,y+dy*5))+'%'}}if(outside){e.classList.remove('walking');void e.offsetWidth;e.classList.add('walking');setTimeout(()=>e.classList.remove('walking'),430)}}
+function moveFighter(id,dx,dy=0){const e=$(id),outside=e.classList.contains('outside');if(outside){let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;let nx=Math.max(9,Math.min(91,x+dx*4.5)),ny=Math.max(12,Math.min(90,y+dy*5));const hitsRing=nx>23&&nx<77&&ny>30&&ny<70;if(hitsRing){if(dx)ny=y<50?24:76;else nx=x<50?20:80}e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera()}else{let x=id==='mickey'?(parseFloat(e.style.left)||18):(parseFloat(e.style.right)||18);if(dx){if(id==='mickey'){e.style.right='auto';e.style.left=Math.max(3,Math.min(82,x+dx*4))+'%'}else{e.style.left='auto';e.style.right=Math.max(3,Math.min(82,x-dx*4))+'%'}}if(dy){let y=parseFloat(e.style.top)||31;e.style.top=Math.max(24,Math.min(68,y+dy*5))+'%'}}if(outside){e.classList.remove('walking');void e.offsetWidth;e.classList.add('walking');setTimeout(()=>e.classList.remove('walking'),430)}}
 function startOpponentCountout(){if(onlineRole!=='host'||!peerConnected||opponentCountoutTimer||!oEl().classList.contains('outside'))return;opponentCountoutLeft=10;const ref=document.querySelector('.ref');ref.classList.add('counting');$('countOverlay').style.display='block';$('countOverlay').textContent='1!';$('countoutBanner').textContent='OPPONENT COUNT: 1';$('countoutBanner').classList.add('show');opponentCountoutTimer=setInterval(()=>{if(!oEl().classList.contains('outside')){clearInterval(opponentCountoutTimer);opponentCountoutTimer=null;return}opponentCountoutLeft--;const n=11-opponentCountoutLeft;$('countOverlay').textContent=n+'!';$('countoutBanner').textContent='OPPONENT COUNT: '+n;if(opponentCountoutLeft<=0){clearInterval(opponentCountoutTimer);opponentCountoutTimer=null;$('countOverlay').style.display='none';ref.classList.remove('counting');$('countoutBanner').textContent='10! COUNTED OUT!';if(pEl().classList.contains('outside'))finish('tie');else{msg('YOUR OPPONENT IS COUNTED OUT! YOU WIN!');if(conn&&conn.open)conn.send({type:'counted-out'});finish('player')}}},1000)}
 function syncOutsideCamera(){const arena=document.querySelector('.arena'),walker=document.querySelector('.fighter.outside');arena.classList.toggle('outside-view',!!walker);if(!walker){arena.style.setProperty('--cam-x','0px');arena.style.setProperty('--cam-y','0px');arena.style.setProperty('--cam-angle','0deg');return}const x=parseFloat(walker.style.left)||50,y=parseFloat(walker.style.top)||50,dx=(x-50)/50,dy=(y-50)/50;arena.style.setProperty('--cam-x',(-dx*9)+'px');arena.style.setProperty('--cam-y',(-dy*7)+'px');arena.style.setProperty('--cam-angle',(dx*2.5)+'deg')}
 function endCountout(){clearInterval(countoutTimer);countoutTimer=null;countoutLeft=0;outsideRing=false;returnToRing(playerChoice);$('escapeRing').textContent='🚪 STEP OUT';$('countOverlay').style.display='none';document.querySelector('.ref').classList.remove('counting');$('countoutBanner').classList.remove('show');if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'return-ring'});msg('Back inside the ring! Keep fighting.');update()}
