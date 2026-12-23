@@ -55,7 +55,7 @@ function hitOpponent(d){
  if(oHP()===0)knockDown();update()
 }
 function placeNextTo(attackerId,targetId){
- const ring=$('.ring').getBoundingClientRect(),a=$(attackerId),t=$(targetId);
+ const ring=document.querySelector('.ring').getBoundingClientRect(),a=$(attackerId),t=$(targetId);
  const ar=a.getBoundingClientRect(),tr=t.getBoundingClientRect();
  let left=ar.left<=tr.left?tr.left-ring.left-ar.width-5:tr.right-ring.left+5;
  left=Math.max(2,Math.min(ring.width-ar.width-2,left));
