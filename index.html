@@ -276,6 +276,16 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  .fighter.outside,.fighter.outside.alt{transform:scale(.68)!important;z-index:26!important}
  .arena.outside-view .ring{transform:translate(calc(var(--cam-x)*1.4),calc(var(--cam-y)*1.4)) rotate(var(--cam-angle)) scale(.78)!important}
 }
+
+/* Keep the ringside mat in front of the crowd graphics, with the ring and wrestler above it. */
+.arena.outside-view .ringside-zone{z-index:3!important;opacity:1!important}
+.arena.outside-view .crowd,
+.arena.outside-view .sign,
+.arena.outside-view .fan-sign{z-index:1!important}
+.arena.outside-view .ring{z-index:4!important}
+.arena.outside-view .ringside-walker-layer{z-index:12!important}
+.arena.outside-view .ringside-walker-layer .fighter{z-index:14!important}
+
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
