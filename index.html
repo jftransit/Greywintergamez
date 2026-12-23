@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#09090d"><title>Greywintergamez — Fight Night</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09090d;color:#fff;font-family:Arial,sans-serif;overscroll-behavior:none;touch-action:none}body{position:fixed;inset:0;touch-action:none}.game{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#403946,#17151d 55%,#08080c)}
@@ -62,8 +62,8 @@ function placeNextTo(attackerId,targetId){
  a.style.right='auto';a.style.left=(left/ring.width*100)+'%';
 }
 function closePlayer(){placeNextTo(playerChoice,opId())}
-function punch(){if(!started||over||cenaDown)return;lastPunch=Date.now();closePlayer();setTimeout(()=>hitOpponent(comebackMode?4:5),190);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
-function power(){if(!started||over||st<100||cenaDown)return;st=0;closePlayer();setTimeout(()=>hitOpponent(comebackMode?17:20),190);msg('POWER PUNCH!');update()}
+function punch(){if(!started||over||cenaDown)return;lastPunch=Date.now();closePlayer();setTimeout(()=>hitOpponent(comebackMode?3:4),190);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
+function power(){if(!started||over||st<100||cenaDown)return;st=0;closePlayer();setTimeout(()=>hitOpponent(comebackMode?12:14),190);msg('POWER PUNCH!');update()}
 function closeOpponent(){placeNextTo(opId(),playerChoice);return true}
 function attackAI(){
  if(!started||over||cenaDown)return;
@@ -73,16 +73,16 @@ function attackAI(){
 }
 function damagePlayer(){
  if(!started||over||cenaDown)return;
- setPHP(Math.max(0,pHP()-(comebackMode?10:8)));
+ setPHP(Math.max(0,pHP()-(comebackMode?6:5)));
  animateHit(opId(),playerChoice);
  if(pHP()===0)finish('opponent');else msg('Your opponent lands a hit! Block or punch back!');
  update()
 }
-function recover(){if(over||!cenaDown||pinning)return;cenaDown=false;comebackMode=true;setOHP(50);oEl().classList.remove('down');msg((opId()==='mickey'?'MICKEY':'CENA')+' GETS BACK UP WITH 50% HEALTH!');$('pin').disabled=true;aiTimer=setInterval(attackAI,1600);update()}
-function pin(){if(!started||!cenaDown||over||pinning)return;pinning=true;clearTimeout(recoveryTimer);clearInterval(aiTimer);clearInterval(playerTimer);$('pin').disabled=true;clearInterval(refTimer);let ref=document.querySelector('.ref');ref.classList.add('counting');let n=1;$('countOverlay').style.display='block';$('countOverlay').textContent='1!';msg('REFEREE: ONE!');let timer=setInterval(()=>{n++;if(n<=3){$('countOverlay').textContent=n+'!';msg(n===2?'REFEREE: TWO!':'REFEREE: THREE!')}if(n===2&&Math.random()<.39){clearInterval(timer);setTimeout(()=>{if(over)return;setOHP(Math.min(100,oHP()+3));cenaDown=false;pinning=false;oEl().classList.remove('down');$('countOverlay').style.display='none';ref.classList.remove('counting');msg((opId()==='mickey'?'MICKEY':'CENA')+' KICKS OUT! +3% HEALTH!');aiTimer=setInterval(attackAI,comebackMode?1600:2100);playerTimer=setInterval(()=>{if(started&&!over&&!cenaDown)punch()},1300);refTimer=setInterval(moveRef,1900);update()},450);return}if(n===3){clearInterval(timer);setTimeout(()=>{$('countOverlay').style.display='none';ref.classList.remove('counting');finish('player')},550)}},700)}
-function reset(){clearTimeout(recoveryTimer);clearInterval(refTimer);clearInterval(aiTimer);clearInterval(playerTimer);started=false;mh=ch=100;st=0;lastPunch=0;comebackMode=pinning=blocking=over=cenaDown=false;for(let id of ['mickey','cena']){let e=$(id);e.classList.remove('down','swing','attack','recoil');e.style.transform='';e.style.left='';e.style.right=''}$('mickey').style.left='18%';$('cena').style.right='18%';$('countOverlay').style.display='none';let ref=document.querySelector('.ref');ref.classList.remove('counting');ref.style.left='50%';ref.style.top='43%';document.querySelectorAll('.btn').forEach(b=>{b.disabled=true});$('power').disabled=true;$('pin').disabled=true;$('block').textContent='🛡 BLOCK';names();update();msg('Choose your fighter, then press START MATCH!');$('startMatch').disabled=false;$('startMatch').textContent='▶ START MATCH';update()}
-function autoPlayerAttack(){if(!started||over||cenaDown)return;closePlayer();setTimeout(()=>{if(started&&!over&&!cenaDown)hitOpponent(comebackMode?4:5)},190);st=Math.min(100,st+(comebackMode?13:16));update()}
-function startMatch(){if(started)return;started=true;msg('FIGHT! Both fighters are going at it!');update();autoPlayerAttack();playerTimer=setInterval(autoPlayerAttack,1300);aiTimer=setInterval(attackAI,2500);refTimer=setInterval(moveRef,1900)}
+function recover(){if(over||!cenaDown||pinning)return;cenaDown=false;comebackMode=true;setOHP(65);oEl().classList.remove('down');msg((opId()==='mickey'?'MICKEY':'CENA')+' GETS BACK UP WITH 65% HEALTH!');$('pin').disabled=true;aiTimer=setInterval(attackAI,3200);update()}
+function pin(){if(!started||!cenaDown||over||pinning)return;pinning=true;clearTimeout(recoveryTimer);clearInterval(aiTimer);clearInterval(playerTimer);$('pin').disabled=true;clearInterval(refTimer);let ref=document.querySelector('.ref');ref.classList.add('counting');let n=1;$('countOverlay').style.display='block';$('countOverlay').textContent='1!';msg('REFEREE: ONE!');let timer=setInterval(()=>{n++;if(n<=3){$('countOverlay').textContent=n+'!';msg(n===2?'REFEREE: TWO!':'REFEREE: THREE!')}if(n===2&&Math.random()<.39){clearInterval(timer);setTimeout(()=>{if(over)return;setOHP(Math.min(100,oHP()+3));cenaDown=false;pinning=false;oEl().classList.remove('down');$('countOverlay').style.display='none';ref.classList.remove('counting');msg((opId()==='mickey'?'MICKEY':'CENA')+' KICKS OUT! +3% HEALTH!');aiTimer=setInterval(attackAI,comebackMode?2800:3200);playerTimer=setInterval(()=>{if(started&&!over&&!cenaDown)autoPlayerAttack()},2400);refTimer=setInterval(moveRef,1900);update()},450);return}if(n===3){clearInterval(timer);setTimeout(()=>{$('countOverlay').style.display='none';ref.classList.remove('counting');finish('player')},550)}},700)}
+function reset(){document.documentElement.style.zoom='1';document.body.style.zoom='1';window.scrollTo(0,0);clearTimeout(recoveryTimer);clearInterval(refTimer);clearInterval(aiTimer);clearInterval(playerTimer);started=false;mh=ch=100;st=0;lastPunch=0;comebackMode=pinning=blocking=over=cenaDown=false;for(let id of ['mickey','cena']){let e=$(id);e.classList.remove('down','swing','attack','recoil');e.style.transform='';e.style.left='';e.style.right=''}$('mickey').style.left='18%';$('cena').style.right='18%';$('countOverlay').style.display='none';let ref=document.querySelector('.ref');ref.classList.remove('counting');ref.style.left='50%';ref.style.top='43%';document.querySelectorAll('.btn').forEach(b=>{b.disabled=true});$('power').disabled=true;$('pin').disabled=true;$('block').textContent='🛡 BLOCK';names();update();msg('Choose your fighter, then press START MATCH!');$('startMatch').disabled=false;$('startMatch').textContent='▶ START MATCH';update()}
+function autoPlayerAttack(){if(!started||over||cenaDown)return;closePlayer();setTimeout(()=>{if(started&&!over&&!cenaDown)hitOpponent(comebackMode?2:3)},190);st=Math.min(100,st+(comebackMode?13:16));update()}
+function startMatch(){if(started)return;started=true;msg('FIGHT! Both fighters are going at it!');update();autoPlayerAttack();playerTimer=setInterval(autoPlayerAttack,2400);aiTimer=setInterval(attackAI,3200);refTimer=setInterval(moveRef,1900)}
 function choose(id){playerChoice=id;document.querySelectorAll('.pick-btn').forEach(b=>b.classList.toggle('selected',b.dataset.fighter===id));reset()}
 $('left').onclick=()=>{if(!started||over||cenaDown)return;if(playerChoice==='mickey')$('mickey').style.left=Math.max(5,(parseFloat($('mickey').style.left)||18)-4)+'%';else $('cena').style.right=Math.min(48,(parseFloat($('cena').style.right)||18)+4)+'%'};
 $('right').onclick=()=>{if(!started||over||cenaDown)return;if(playerChoice==='mickey')$('mickey').style.left=Math.min(48,(parseFloat($('mickey').style.left)||18)+4)+'%';else $('cena').style.right=Math.max(5,(parseFloat($('cena').style.right)||18)-4)+'%'};
