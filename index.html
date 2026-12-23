@@ -548,6 +548,11 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 @media(prefers-reduced-motion:reduce){
  .arena:before{animation:none!important}
 }
+
+/* Outside wrestlers walk on the mat; the ring canvas/ropes render in front. */
+.arena.outside-view .ringside-walker-layer{z-index:10!important;overflow:hidden!important}
+.arena.outside-view .ringside-walker-layer .fighter.outside{z-index:11!important}
+.arena.outside-view .ring{position:relative!important;z-index:12!important}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
@@ -652,14 +657,14 @@ function moveFighter(id,dx,dy=0){
  if(outside){
   let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
   let nx=Math.max(4,Math.min(96,x+dx*1.7)),ny=Math.max(4,Math.min(96,y+dy*1.9));
-  // The ring is the only blocked area. Route around its nearest edge rather
-  // than stopping movement, so UP/DOWN always advances around the perimeter.
-  const inRing=(a,b)=>a>12&&a<88&&b>18&&b<82;
+  // Keep the wrestler fully outside the visible ring footprint. The ring
+  // occupies the middle of the arena; route movement along the four mat lanes.
+  const inRing=(a,b)=>a>25&&a<75&&b>22&&b<78;
   if(inRing(nx,ny)){
-   if(dy<0){nx=x<=50?19:81;ny=Math.max(5,Math.min(96,y-1.9))}
-   else if(dy>0){nx=x<=50?19:81;ny=Math.max(5,Math.min(96,y+1.9))}
-   else if(dx<0){ny=y<=50?19:81;nx=Math.max(5,Math.min(96,x-1.7))}
-   else if(dx>0){ny=y<=50?19:81;nx=Math.max(5,Math.min(96,x+1.7))}
+   if(dy<0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y-1.9))}
+   else if(dy>0){nx=x<=50?23:77;ny=Math.max(5,Math.min(96,y+1.9))}
+   else if(dx<0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x-1.7))}
+   else if(dx>0){ny=y<=50?20:80;nx=Math.max(5,Math.min(96,x+1.7))}
   }
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
