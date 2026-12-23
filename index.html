@@ -321,12 +321,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 .arena.outside-view .countout-banner{position:absolute!important;left:50%!important;top:7%!important;z-index:35!important;transform:translateX(-50%)!important}
 
 /* Keep the front-side walkway clear and draw the wrestler in front of the announcers' desk. */
-s += `
 .ringside-walker-layer{z-index:60!important;overflow:visible!important}
 .ringside-walker-layer .fighter.outside{z-index:70!important}
-.ringside-table{z-index:20!important;bottom:20%!important}
-.entrance-ramp{z-index:8!important}
-`;
+.ringside-table{z-index:20!important;bottom:29%!important;width:min(40vw,190px)!important}
+.entrance-ramp{z-index:10!important;bottom:2%!important;height:13%!important;width:16%!important;left:42%!important}
+@media(max-width:560px){
+ .ringside-table{bottom:28%!important;width:38vw!important;height:24px!important}
+ .entrance-ramp{bottom:2%!important;height:13%!important;width:18%!important;left:41%!important}
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
