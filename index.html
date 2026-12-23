@@ -973,10 +973,16 @@ function moveFighter(id,dx,dy=0){
   // wrestler slides around the edge and never jumps to another side.
   const inRing=(a,b)=>a>24&&a<76&&b>20&&b<80;
   if(inRing(nx,ny)){
-   const xBlocked=inRing(nx,y),yBlocked=inRing(x,ny);
-   if(!xBlocked)ny=y;
-   else if(!yBlocked)nx=x;
-   else {nx=x;ny=y}
+   // Keep ringside movement responsive at every edge. If a vertical
+   // press would cross the ring, route the wrestler around its nearest
+   // outside side instead of freezing the DOWN/UP control.
+   if(dy!==0){
+    nx=x<=50?22:78;
+    ny=Math.max(4,Math.min(96,y+dy*1.9));
+   }else if(dx!==0){
+    ny=y<=50?18:82;
+    nx=Math.max(4,Math.min(96,x+dx*1.7));
+   }
   }
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
