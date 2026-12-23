@@ -685,6 +685,28 @@ body.match-active #futureGameSpace{display:none}
 .arena .fighter.down,.arena .fighter.player-down{transform:rotate(90deg) scale(.9)!important;transform-origin:center center!important}
 @media(max-width:560px){.arena .fighter{width:62px!important;height:98px!important}.arena .fighter.outside{width:52px!important;height:84px!important}}
 
+
+/* SECOND PASS: larger readable sprites, opponent-facing, and clear grappling beats */
+.arena .fighter{width:clamp(70px,10vw,100px)!important;height:clamp(112px,15vw,148px)!important;transition:left .12s linear,right .12s linear,top .12s linear!important}
+.arena .fighter.outside{width:62px!important;height:102px!important}
+.arena .fighter.mickey:before{transform:scaleX(-1)}
+.arena .fighter.cena:before{transform:scaleX(-1)}
+.arena .fighter.face-left:before{transform:scaleX(-1)}
+.arena .fighter.face-right:before{transform:scaleX(1)}
+.arena .fighter.walking:before{animation:pixelWalkCycle .24s steps(2,end) infinite}
+@keyframes pixelWalkCycle{0%{translate:0 0}25%{translate:-2px -2px}50%{translate:0 0}75%{translate:2px -2px}100%{translate:0 0}}
+.arena .fighter.striking:before{animation:pixelPunchCycle .38s steps(3,end) both}
+@keyframes pixelPunchCycle{0%{translate:0 0;rotate:0}28%{translate:9px -3px;rotate:-7deg}58%{translate:15px 1px;rotate:5deg}100%{translate:0 0;rotate:0}}
+.arena .fighter.grappling:before{animation:pixelGrappleCycle .82s steps(4,end) both}
+@keyframes pixelGrappleCycle{0%{translate:0 0;rotate:0}20%{translate:5px -5px;rotate:-8deg}48%{translate:10px -12px;rotate:9deg}72%{translate:4px 3px;rotate:-5deg}100%{translate:0 0;rotate:0}}
+.arena .fighter.taking-hit:before{animation:pixelHitCycle .32s steps(2,end) both}
+@keyframes pixelHitCycle{0%,100%{translate:0 0}30%{translate:-7px 0;rotate:8deg}65%{translate:4px 1px;rotate:-5deg}}
+.arena .fighter.down:before,.arena .fighter.player-down:before{animation:none!important}
+@media(max-width:560px){
+ .arena .fighter{width:70px!important;height:112px!important}
+ .arena .fighter.outside{width:58px!important;height:94px!important}
+}
+
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
@@ -938,8 +960,10 @@ function fighterPosition(id){const e=$(id);return {left:e.style.left||'',right:e
 function ensureRingsideLayer(){let layer=$('ringsideWalkerLayer');if(!layer){layer=document.createElement('div');layer.id='ringsideWalkerLayer';layer.className='ringside-walker-layer';document.querySelector('.arena').prepend(layer)}return layer}
 function enterRingside(id){const e=$(id),layer=ensureRingsideLayer();if(e.parentElement!==layer){let insideX=id==='mickey'?(parseFloat(e.style.left)||18):(100-(parseFloat(e.style.right)||18)),insideY=parseFloat(e.style.top)||31;let x=20,y=88;if(insideX<=18){x=9;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideX>=68){x=91;y=Math.max(18,Math.min(84,(insideY-24)/44*72+14))}else if(insideY<=28){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=12}else if(insideY>=64){x=Math.max(12,Math.min(88,(insideX-3)/79*76+12));y=90}layer.appendChild(e);e.style.left=x+'%';e.style.right='auto';e.style.top=y+'%'}e.classList.add('outside');syncOutsideCamera()}
 function returnToRing(id){const e=$(id);let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;document.querySelector('.ring').appendChild(e);e.classList.remove('outside','walking');if(x<=23){if(id==='mickey'){e.style.left='8%';e.style.right='auto'}else{e.style.left='auto';e.style.right='8%'}e.style.top=Math.max(24,Math.min(68,24+(y-14)/72*44))+'%'}else if(x>=77){if(id==='mickey'){e.style.left='82%';e.style.right='auto'}else{e.style.left='auto';e.style.right='8%'}e.style.top=Math.max(24,Math.min(68,24+(y-14)/72*44))+'%'}else if(y<=30||y>=70){const sideX=Math.max(3,Math.min(82,3+(x-12)/76*79));if(id==='mickey'){e.style.left=sideX+'%';e.style.right='auto'}else{e.style.left='auto';e.style.right=(100-sideX)+'%'}e.style.top=y<=30?'24%':'68%'}syncOutsideCamera()}
+function faceFighter(id,dx){const e=$(id);if(dx<0){e.classList.add('face-left');e.classList.remove('face-right')}else if(dx>0){e.classList.add('face-right');e.classList.remove('face-left')}}
+function animateFighter(id,cls,duration=500){const e=$(id);e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);clearTimeout(e['_'+cls+'Timer']);e['_'+cls+'Timer']=setTimeout(()=>e.classList.remove(cls),duration)}
 function moveFighter(id,dx,dy=0){
- const e=$(id),outside=e.classList.contains('outside');e.classList.remove('walking');void e.offsetWidth;e.classList.add('walking');clearTimeout(e._walkTimer);e._walkTimer=setTimeout(()=>e.classList.remove('walking'),260);
+ const e=$(id),outside=e.classList.contains('outside');if(dx)faceFighter(id,dx);e.classList.remove('walking');void e.offsetWidth;e.classList.add('walking');clearTimeout(e._walkTimer);e._walkTimer=setTimeout(()=>e.classList.remove('walking'),300);
  if(outside){
   let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
   let nx=Math.max(4,Math.min(96,x+dx*1.7)),ny=Math.max(4,Math.min(96,y+dy*1.9));
@@ -1007,7 +1031,7 @@ function inStrikeRange(attacker,target){const a=$(attacker).getBoundingClientRec
 function hitOpponent(d){
  if(!started||cenaDown||over)return;
  if(!inStrikeRange(playerChoice,opId())){msg('MISS! Get close enough to make contact before punching.');return}
- setOHP(Math.max(0,oHP()-d));animateHit(playerChoice,opId());if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'hit',attacker:playerChoice,target:opId(),label:'💥'});
+ setOHP(Math.max(0,oHP()-d));animateFighter(opId(),'taking-hit',380);animateHit(playerChoice,opId());if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'hit',attacker:playerChoice,target:opId(),label:'💥'});
  if(oHP()===0)knockDown();update()
 }
 function placeNextTo(attackerId,targetId){
@@ -1018,8 +1042,8 @@ function placeNextTo(attackerId,targetId){
  a.style.right='auto';a.style.left=(left/ring.width*100)+'%';
 }
 function closePlayer(){placeNextTo(playerChoice,opId())}
-function punch(){if(!started||over||cenaDown||playerDown)return;lastPunch=Date.now();setTimeout(()=>hitOpponent(comebackMode?2:3),430);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
-function power(){if(!started||over||st<100||cenaDown||playerDown)return;st=0;setTimeout(()=>hitOpponent(comebackMode?9:10),520);msg('POWER PUNCH!');update()}
+function punch(){if(!started||over||cenaDown||playerDown)return;lastPunch=Date.now();const a=$(playerChoice),b=$(opId()),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();faceFighter(playerChoice,(br.left+br.width/2)>(ar.left+ar.width/2)?1:-1);animateFighter(playerChoice,'striking',430);setTimeout(()=>hitOpponent(comebackMode?2:3),430);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
+function power(){if(!started||over||st<100||cenaDown||playerDown)return;st=0;animateFighter(playerChoice,'striking',550);setTimeout(()=>hitOpponent(comebackMode?9:10),520);msg('POWER PUNCH!');update()}
 function closeOpponent(){placeNextTo(opId(),playerChoice);return true}
 function attackAI(){
  if(over)return;
@@ -1045,7 +1069,7 @@ function specialMove(name,damage){
  if(pEl().classList.contains('outside')&&!oEl().classList.contains('outside'))return;
  if(!inStrikeRange(opId(),playerChoice)){msg('The opponent missed — not close enough to connect.');return}
  msg((opId()==='mickey'?'MICKEY':'CENA')+' SETS UP A '+name+'!');
- const opponent=oEl();opponent.classList.remove('special-move');void opponent.offsetWidth;opponent.classList.add('special-move');impact('🔥 '+name+'!',playerChoice);shakeRing();
+ const opponent=oEl(),attacker=pEl();animateFighter(opId(),'grappling',820);animateFighter(playerChoice,'grappling',820);opponent.classList.remove('special-move');void opponent.offsetWidth;opponent.classList.add('special-move');impact('🔥 '+name+'!',playerChoice);shakeRing();
  setTimeout(()=>{opponent.classList.remove('special-move');if(!started||over||cenaDown||playerDown||blocking||!inStrikeRange(opId(),playerChoice))return;if(pEl().classList.contains('outside')&&!oEl().classList.contains('outside'))return;damagePlayer(damage,name)},650)
 }
 function damagePlayer(damage=6,moveName=''){
@@ -1053,7 +1077,7 @@ function damagePlayer(damage=6,moveName=''){
  if(pEl().classList.contains('outside')&&!oEl().classList.contains('outside')){msg('Your opponent must step out of the ring to reach you!');return}
  if(!inStrikeRange(opId(),playerChoice)){msg('The attack missed — no contact, no damage!');return}
  setPHP(Math.max(0,pHP()-damage));
- animateHit(opId(),playerChoice);if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'hit',attacker:opId(),target:playerChoice,label:moveName?'🔥 '+moveName+'!':'💥',shake:!!moveName});
+ animateFighter(playerChoice,'taking-hit',380);animateHit(opId(),playerChoice);if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'hit',attacker:opId(),target:playerChoice,label:moveName?'🔥 '+moveName+'!':'💥',shake:!!moveName});
  if(pHP()===0)playerKnockDown();
  else msg(moveName?moveName+' CONNECTS! -'+damage+' HEALTH!':'Your opponent lands a hit! Block or punch back!');
  update()
