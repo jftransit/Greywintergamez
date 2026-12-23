@@ -441,6 +441,112 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  background:linear-gradient(180deg,#687386,#252c39 48%,#080b12)!important;
  border:2px solid #c1c9d5!important;box-shadow:0 8px 14px #000d,inset 0 1px #ffffff66!important;
 }
+
+/* 2.5D arena art pass: richer broadcast lighting and material detail,
+   built with CSS layers so the game stays fast on phones. */
+.arena{
+ isolation:isolate!important;
+ background:
+  radial-gradient(ellipse at 50% 7%,#68748b 0%,#30394b 32%,#151b29 72%,#080b12 100%)!important;
+}
+.arena:before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  linear-gradient(112deg,transparent 8%,#d9e7ff18 24%,transparent 39%),
+  linear-gradient(248deg,transparent 57%,#d9e7ff16 72%,transparent 88%),
+  radial-gradient(ellipse at 50% 0%,#fff3,transparent 62%);
+ mix-blend-mode:screen;
+ animation:arenaLightSweep 9s ease-in-out infinite alternate;
+}
+@keyframes arenaLightSweep{from{opacity:.45;transform:translateX(-2%)}to{opacity:.95;transform:translateX(2%)}}
+.arena:after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,#05081133 0%,transparent 24%,transparent 72%,#02040ab0 100%),
+ repeating-linear-gradient(90deg,transparent 0 79px,#ffffff05 80px 81px);
+}
+.crowd{
+ background:linear-gradient(180deg,#080d19aa,#10182766 72%,transparent)!important;
+ filter:contrast(1.25) saturate(1.35)!important;
+}
+.person{
+ position:relative;
+ background:radial-gradient(circle at 32% 24%,#ffffffaa 0 12%,var(--c) 25% 68%,#080a10 100%)!important;
+ box-shadow:0 7px 0 -2px #080a10,0 0 5px #ffffff18!important;
+}
+.sign{
+ background:linear-gradient(180deg,#272333,#090b12)!important;
+ border-color:#e8c36d!important;
+ box-shadow:0 0 22px #f6c44566,inset 0 1px #ffffff55,0 5px 12px #000b!important;
+}
+.ring{
+ filter:drop-shadow(0 13px 12px #000c)!important;
+}
+.floor{
+ background:
+  radial-gradient(ellipse at 50% 42%,#ffffff38,transparent 58%),
+  repeating-linear-gradient(0deg,transparent 0 34px,#34323c12 35px 36px),
+  repeating-linear-gradient(90deg,transparent 0 34px,#34323c12 35px 36px),
+  linear-gradient(145deg,#f1f1f4 0%,#b6b6bf 48%,#777680 100%)!important;
+ border:10px solid #171923!important;
+ box-shadow:inset 0 0 0 3px #ffffff55,inset 0 -18px 26px #17192355,0 18px 24px #000c!important;
+}
+.floor:before{
+ content:"";position:absolute;inset:7%;border:2px solid #ffffff42;
+ box-shadow:inset 0 0 0 1px #1a1d2755;pointer-events:none;
+}
+.floor:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,#fff4,transparent 26% 70%,#0002);
+}
+.rope{
+ height:7px!important;
+ background:linear-gradient(180deg,#fff 0%,#dfe5ee 35%,#737b89 75%,#fff 100%)!important;
+ border:1px solid #f7f8ff!important;
+ box-shadow:0 2px 4px #000b,0 0 8px #dce9ff55!important;
+}
+.r1{top:29%}.r2{top:49%}.r3{top:69%}
+.post{
+ background:linear-gradient(90deg,#343b48,#dce2ed 32%,#727c8c 55%,#252b36)!important;
+ box-shadow:0 0 8px #000b!important;
+}
+.pad{
+ background:linear-gradient(135deg,#f04b59,#861522 65%,#390b13)!important;
+ border:2px solid #ffb1b7!important;
+ box-shadow:inset 0 2px 5px #fff6,0 3px 7px #0009!important;
+}
+.pad.r{background:linear-gradient(135deg,#4d9bff,#123c83 65%,#071b3d)!important;border-color:#b9dcff!important}
+.apron{
+ background:linear-gradient(180deg,#31394a,#080b13 65%,#020308)!important;
+ border-top:3px solid #d7b76a!important;
+ box-shadow:0 9px 12px #000c,inset 0 1px #ffffff55!important;
+}
+.fighter{
+ filter:drop-shadow(0 7px 4px #000c) drop-shadow(0 0 5px #ffffff22)!important;
+}
+.fighter:not(.outside){isolation:isolate}
+.fighter.outside{filter:drop-shadow(0 8px 5px #000d) drop-shadow(0 0 4px #ffffff33)!important}
+.name-tag{
+ background:linear-gradient(180deg,#2b3140,#080b12)!important;
+ border:1px solid #d9bd76!important;
+ box-shadow:0 4px 8px #000b,inset 0 1px #ffffff55!important;
+}
+.ringside-table{
+ box-shadow:0 9px 16px #000d,inset 0 1px #ffffff66!important;
+}
+.entrance-ramp{
+ box-shadow:0 12px 18px #000c,inset 0 0 18px #ffffff1c!important;
+}
+.impact{
+ filter:drop-shadow(0 0 12px #ffb12b)!important;
+}
+@media(max-width:560px){
+ .floor{border-width:7px!important}
+ .rope{height:5px!important}
+ .arena:before{animation-duration:12s}
+}
+@media(prefers-reduced-motion:reduce){
+ .arena:before{animation:none!important}
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
