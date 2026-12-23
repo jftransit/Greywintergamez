@@ -329,6 +329,27 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  .ringside-table{bottom:28%!important;width:38vw!important;height:24px!important}
  .entrance-ramp{bottom:2%!important;height:13%!important;width:18%!important;left:41%!important}
 }
+
+/* Clear, aligned ringside lane between the announcers and entrance ramp. */
+.arena.outside-view .ringside-table{
+  left:8%!important;right:auto!important;transform:none!important;
+  bottom:28%!important;width:27%!important;height:34px!important;
+  z-index:20!important;
+}
+.arena.outside-view .entrance-ramp{
+  left:47%!important;right:auto!important;width:14%!important;
+  bottom:2%!important;height:16%!important;z-index:10!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:12px 2px 0!important;text-align:center!important;
+  font-size:clamp(7px,1.5vw,9px)!important;letter-spacing:.5px!important;
+}
+.arena.outside-view .ringside-walker-layer{z-index:60!important;overflow:visible!important}
+.arena.outside-view .ringside-walker-layer .fighter.outside{z-index:70!important}
+@media(max-width:560px){
+ .arena.outside-view .ringside-table{left:7%!important;width:29%!important;bottom:28%!important;height:30px!important}
+ .arena.outside-view .entrance-ramp{left:48%!important;width:14%!important;bottom:2%!important;height:16%!important;font-size:7px!important}
+}
+/* Movement controls: one step per tap, continuous movement while held, reliable release. */
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
@@ -533,34 +554,12 @@ $('escapeRing').onclick=()=>{if(!started||over||playerDown)return;if(onlineRole=
 function stopWalking(){clearInterval(walkTimer);walkTimer=null}
 let walkTimer=null;
 function walk(dx,dy=0){if(!started||over||cenaDown||playerDown)return;if(onlineRole==='guest'){if(conn&&conn.open)conn.send(dx<0?'left':dx>0?'right':dy<0?'up':'down');return}moveFighter(playerChoice,dx,dy);update()}
-function holdWalk(dx,dy=0){stopWalking();walk(dx,dy);walkTimer=setInterval(()=>walk(dx,dy),135)}
-[['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]].forEach(([id,dx,dy])=>{const btn=$(id);btn.onclick=()=>{};btn.style.touchAction='none';btn.onpointerdown=e=>{e.preventDefault();if(btn.disabled)return;try{btn.setPointerCapture(e.pointerId)}catch(_){}holdWalk(dx,dy)};btn.onpointerup=e=>{stopWalking();try{btn.releasePointerCapture(e.pointerId)}catch(_){}};btn.onpointercancel=stopWalking;btn.onlostpointercapture=stopWalking;btn.oncontextmenu=e=>e.preventDefault()});
-window.addEventListener('blur',stopWalking);
+function holdWalk(dx,dy=0){stopWalking();walk(dx,dy);walkTimer=setInterval(()=>walk(dx,dy),105)}
+let suppressWalkClick=false;
+[['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]].forEach(([id,dx,dy])=>{const btn=$(id);btn.style.touchAction='none';btn.onclick=()=>{if(suppressWalkClick){suppressWalkClick=false;return}walk(dx,dy)};btn.onpointerdown=e=>{if(btn.disabled)return;e.preventDefault();suppressWalkClick=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}holdWalk(dx,dy)};btn.onpointerup=e=>{stopWalking();try{btn.releasePointerCapture(e.pointerId)}catch(_){}};btn.onpointercancel=stopWalking;btn.onlostpointercapture=stopWalking;btn.oncontextmenu=e=>e.preventDefault()});
+document.addEventListener('pointerup',stopWalking);document.addEventListener('pointercancel',stopWalking);window.addEventListener('blur',stopWalking);
 $('punch').onclick=()=>onlineRole==='guest'?(conn&&conn.open&&conn.send('punch')):punch();$('power').onclick=()=>onlineRole==='guest'?(conn&&conn.open&&conn.send('power')):power();$('kickout').onclick=kickOut;$('pin').onclick=null;$('pin').onpointerdown=e=>{e.preventDefault();$('pin').blur();if(onlineRole==='guest'){if(conn&&conn.open)conn.send('pin')}else pin()};$('pin').oncontextmenu=e=>e.preventDefault();$('restart').onclick=reset;$('startMatch').onclick=startMatch;
 $('block').onpointerdown=()=>{if(started&&!over&&!cenaDown){blocking=true;if(onlineRole==='guest'&&conn&&conn.open)conn.send('block');$('block').textContent='🛡 BLOCKING';msg('Blocking!')}};$('block').onpointerup=$('block').onpointerleave=()=>{blocking=false;if(onlineRole==='guest'&&conn&&conn.open)conn.send('unblock');$('block').textContent='🛡 BLOCK'};
 document.querySelectorAll('.pick-btn').forEach(b=>b.onclick=()=>choose(b.dataset.fighter));$('myFighter').onchange=e=>{if(!started){playerChoice=e.target.value;renderRoster();reset()}};$('opFighter').onchange=e=>{if(!started){opponentChoice=e.target.value;renderRoster();reset()}};$('onlineToggle').onclick=()=>{const panel=$('onlinePanel');const opening=panel.hidden;panel.hidden=!opening;$('onlineToggle').setAttribute('aria-expanded',String(opening));$('onlineToggle').textContent=opening?'− HIDE 2-PLAYER OPTIONS':'＋ 2-PLAYER ONLINE'};$('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;$('copyInvite').onclick=()=>{if(!inviteUrl){onlineStatus('Create a room first.');return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inviteUrl).then(()=>onlineStatus('LINK COPIED ✓ Send it to your friend. Keep this room open.')).catch(()=>{window.prompt('Copy this invite link and send it to your friend:',inviteUrl);onlineStatus('Send this link to your friend. Keep this room open.')});else{window.prompt('Copy this invite link and send it to your friend:',inviteUrl);onlineStatus('Send this link to your friend. Keep this room open.')}};if(new URLSearchParams(location.search).get('join')){$('roomCode').value=new URLSearchParams(location.search).get('join');onlineStatus('Invite link detected. Joining your friend’s room…');setTimeout(joinOnlineRoom,1200)}renderRoster();names();reset();
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('wheel',e=>e.preventDefault(),{passive:false});$('pin').addEventListener('focus',()=>$('pin').blur());
 </script></body></html>
-.arena.outside-view .ring{z-index:15!important;position:relative!important}
-.arena.outside-view .ringside-zone{z-index:3!important}
-.arena.outside-view .ringside-walker-layer{z-index:12!important;overflow:hidden!important}
-.arena.outside-view .ringside-walker-layer .fighter.outside{z-index:13!important}
-
-
-/* Larger in-ring camera framing: give the canvas and mat more room on phones */
-@media(max-width:560px){
- .arena{min-height:390px!important;overflow:hidden!important}
- .ring{width:116vw!important;max-width:none!important;height:330px!important;transform:scale(1.02)!important;transform-origin:center center!important}
- .floor{left:5%!important;right:5%!important;top:19%!important;bottom:0!important;border-width:11px!important}
- .rope{left:1%!important;right:1%!important;height:7px!important}
- .r1{top:25%!important}.r2{top:47%!important}.r3{top:69%!important}
- .post{top:18%!important}
- .fighter{top:38%!important;transform:scale(.9)!important;transform-origin:bottom center!important}
- .fighter.alt{top:38%!important}
- .mickey{left:24%!important}.cena{right:24%!important}
- .name-tag.m{left:20%!important}.name-tag.c{right:20%!important}
-}
-/* Keep the outside camera zoom separate from the larger normal ring */
-@media(max-width:560px){
- .arena.outside-view .ring{width:116vw!important;height:330px!important;transform:translate(var(--cam-x),var(--cam-y)) scale(.78)!important}
-}
