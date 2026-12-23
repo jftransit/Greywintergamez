@@ -1096,6 +1096,29 @@ body.match-active #futureGameSpace{display:none}
  to{filter:brightness(1.18)}
 }
 
+
+/* GROUND THE WRESTLERS ON THE RING CANVAS — no detached perspective plane */
+.arena:not(.outside-view) .ring{
+ transform:none!important;
+ perspective:none!important;
+}
+.arena:not(.outside-view) .floor{
+ transform:none!important;
+ top:20%!important;
+ bottom:7%!important;
+}
+.arena:not(.outside-view) .fighter{
+ top:30%!important;
+ z-index:10!important;
+}
+.arena:not(.outside-view) .fighter:after{
+ bottom:-3px!important;
+}
+@media(max-width:560px){
+ .arena:not(.outside-view) .ring{transform:none!important}
+ .arena:not(.outside-view) .floor{transform:none!important;top:19%!important;bottom:7%!important}
+ .arena:not(.outside-view) .fighter{top:29%!important}
+}
 </style>
 <div class="city-wrap">
 <header class="city-head"><h1>🏡 GREYWInter CITY</h1><button id="cityExit">✕ BACK TO WRESTLING</button></header>
