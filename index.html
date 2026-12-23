@@ -47,13 +47,30 @@ function animateHit(a,d){$(a).classList.add(a==='mickey'?'swing':'attack');$(d).
 function moveRef(){if(over||pinning)return;let r=document.querySelector('.ref');r.style.left=(34+Math.random()*34)+'%';r.style.top=(36+Math.random()*27)+'%'}
 function finish(w){over=true;clearInterval(aiTimer);clearInterval(playerTimer);clearTimeout(recoveryTimer);clearInterval(refTimer);document.querySelector('.ref').classList.remove('counting');const win=w==='player'?playerChoice:opId(),lose=win==='mickey'?'cena':'mickey';$(lose).classList.add('down');msg((win==='mickey'?'MICKEY':'JOHN CENA')+' WINS!');document.querySelectorAll('.btn').forEach(b=>{if(b.id!=='restart')b.disabled=true})}
 function knockDown(){cenaDown=true;clearInterval(aiTimer);oEl().classList.add('down');$('pin').disabled=false;msg((opId()==='mickey'?'MICKEY':'CENA')+' IS DOWN! PIN WITHIN 3 SECONDS!');recoveryTimer=setTimeout(recover,3000)}
-function hitOpponent(d){if(cenaDown||over)return;const p=pEl().getBoundingClientRect(),o=oEl().getBoundingClientRect();if(p.right<o.left-12||o.right<p.left-12){msg('Get closer — you have to make contact!');return}setOHP(Math.max(0,oHP()-d));animateHit(playerChoice,opId());if(oHP()===0)knockDown();update()}
-function closePlayer(){const ring=$('.ring').getBoundingClientRect(),p=pEl().getBoundingClientRect(),o=oEl().getBoundingClientRect();if(p.right<o.left-12){let x=o.left-ring.left-p.width-5;if(playerChoice==='mickey')pEl().style.left=x/ring.width*100+'%';else pEl().style.right=(ring.right-x-p.width)/ring.width*100+'%'}else if(o.right<p.left-12){let x=o.right-ring.left+5;if(playerChoice==='mickey')pEl().style.left=x/ring.width*100+'%';else pEl().style.right=(ring.right-x-p.width)/ring.width*100+'%'}}
+function hitOpponent(d){
+ if(!started||cenaDown||over)return;
+ const p=pEl().getBoundingClientRect(),o=oEl().getBoundingClientRect();
+ if(p.right<o.left-18||o.right<p.left-18)closePlayer();
+ setOHP(Math.max(0,oHP()-d));animateHit(playerChoice,opId());
+ if(oHP()===0)knockDown();update()
+}
+function closePlayer(){placeNextTo(playerChoice,opId())}
 function punch(){if(!started||over||cenaDown)return;lastPunch=Date.now();closePlayer();setTimeout(()=>hitOpponent(comebackMode?4:5),190);st=Math.min(100,st+(comebackMode?13:16));msg('Moving in to land the punch!');update()}
 function power(){if(!started||over||st<100||cenaDown)return;st=0;closePlayer();setTimeout(()=>hitOpponent(comebackMode?17:20),190);msg('POWER PUNCH!');update()}
-function closeOpponent(){const ring=$('.ring').getBoundingClientRect(),p=pEl().getBoundingClientRect(),o=oEl().getBoundingClientRect();let x;if(o.left>p.right+12)x=p.right-ring.left+5;else if(o.right<p.left-12)x=p.left-ring.left-o.width-5;else return false;oEl().style.right='auto';oEl().style.left=x/ring.width*100+'%';return true}
-function attackAI(){if(!started||over||cenaDown)return;if(blocking){msg('Great block! You avoided the hit.');return}if(closeOpponent()){setTimeout(()=>{if(over||cenaDown||blocking)return;let p=pEl().getBoundingClientRect(),o=oEl().getBoundingClientRect();if(o.left<=p.right+12&&p.left<=o.right+12)damagePlayer()},190);return}damagePlayer()}
-function damagePlayer(){setPHP(Math.max(0,pHP()-(comebackMode?10:8)));animateHit(opId(),playerChoice);if(pHP()===0)finish('opponent');else msg('Your opponent lands a hit! Block or punch back!');update()}
+function closeOpponent(){placeNextTo(opId(),playerChoice);return true}
+function attackAI(){
+ if(!started||over||cenaDown)return;
+ if(blocking){msg('Great block! You avoided the hit.');return}
+ closeOpponent();
+ setTimeout(()=>{if(!started||over||cenaDown||blocking)return;damagePlayer()},220)
+}
+function damagePlayer(){
+ if(!started||over||cenaDown)return;
+ setPHP(Math.max(0,pHP()-(comebackMode?10:8)));
+ animateHit(opId(),playerChoice);
+ if(pHP()===0)finish('opponent');else msg('Your opponent lands a hit! Block or punch back!');
+ update()
+}
 function recover(){if(over||!cenaDown||pinning)return;cenaDown=false;comebackMode=true;setOHP(50);oEl().classList.remove('down');msg((opId()==='mickey'?'MICKEY':'CENA')+' GETS BACK UP WITH 50% HEALTH!');$('pin').disabled=true;aiTimer=setInterval(attackAI,1600);update()}
 function pin(){if(!started||!cenaDown||over||pinning)return;pinning=true;clearTimeout(recoveryTimer);clearInterval(aiTimer);clearInterval(playerTimer);$('pin').disabled=true;clearInterval(refTimer);let ref=document.querySelector('.ref');ref.classList.add('counting');let n=1;$('countOverlay').style.display='block';$('countOverlay').textContent='1!';msg('REFEREE: ONE!');let timer=setInterval(()=>{n++;if(n<=3){$('countOverlay').textContent=n+'!';msg(n===2?'REFEREE: TWO!':'REFEREE: THREE!')}if(n===2&&Math.random()<.39){clearInterval(timer);setTimeout(()=>{if(over)return;setOHP(Math.min(100,oHP()+3));cenaDown=false;pinning=false;oEl().classList.remove('down');$('countOverlay').style.display='none';ref.classList.remove('counting');msg((opId()==='mickey'?'MICKEY':'CENA')+' KICKS OUT! +3% HEALTH!');aiTimer=setInterval(attackAI,comebackMode?1600:2100);playerTimer=setInterval(()=>{if(started&&!over&&!cenaDown)punch()},1300);refTimer=setInterval(moveRef,1900);update()},450);return}if(n===3){clearInterval(timer);setTimeout(()=>{$('countOverlay').style.display='none';ref.classList.remove('counting');finish('player')},550)}},700)}
 function reset(){clearTimeout(recoveryTimer);clearInterval(refTimer);clearInterval(aiTimer);clearInterval(playerTimer);started=false;mh=ch=100;st=0;lastPunch=0;comebackMode=pinning=blocking=over=cenaDown=false;for(let id of ['mickey','cena']){let e=$(id);e.classList.remove('down','swing','attack','recoil');e.style.transform='';e.style.left='';e.style.right=''}$('mickey').style.left='18%';$('cena').style.right='18%';$('countOverlay').style.display='none';let ref=document.querySelector('.ref');ref.classList.remove('counting');ref.style.left='50%';ref.style.top='43%';document.querySelectorAll('.btn').forEach(b=>{b.disabled=true});$('power').disabled=true;$('pin').disabled=true;$('block').textContent='🛡 BLOCK';names();update();msg('Choose your fighter, then press START MATCH!');$('startMatch').disabled=false;$('startMatch').textContent='▶ START MATCH';update()}
