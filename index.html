@@ -824,6 +824,7 @@ function goalFor(){const base=goals[(game.level-1)%goals.length];const scale=Mat
 function count(type){return game.plots.filter(x=>x===type).length}
 function people(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.people||0),0)}
 function totalIncome(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.income||0),0)}
+function unlocked(){const n=Math.min(25,9+Math.floor((game.level-1)/5)*2);return Array.from({length:25},(_,i)=>i).sort((a,b)=>{const dist=i=>Math.max(Math.abs(Math.floor(i/5)-2),Math.abs(i%5-2));return dist(a)-dist(b)||a-b}).slice(0,n)}
 function say(t){$('cityNote').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{$('cityNote').textContent='Tap an empty tile to place your selected building.'},4000)}
 function save(){try{localStorage.setItem('greywinter_city_save',JSON.stringify(game))}catch(e){}}
 function render(){
@@ -833,13 +834,13 @@ function render(){
  const done=(!g.type||count(g.type)>=g.count)&&(!g.extra||Object.keys(g.extra).every(k=>count(k)>=g.extra[k]))&&(!g.people||people()>=g.people)&&game.money>=g.cash;
  $('cityNext').disabled=!done;$('cityNext').textContent=game.level===100?'🏆 FINISH THE CITY':'🏆 COMPLETE LEVEL';
  $('cityProgress').style.width=(done?100:Math.min(95,(count(g.type||'house')/Math.max(1,g.count||1))*100))+'%';
- $('cityGrid').innerHTML=game.plots.map((p,i)=>p?'<button class="plot" data-plot="'+i+'" aria-label="'+p+'">'+types.find(t=>t.id===p).icon+'<small>'+types.find(t=>t.id===p).name+'</small></button>':'<button class="plot" data-plot="'+i+'" aria-label="Empty land">＋<small>Build</small></button>').join('');
+ const openLand=unlocked();$('cityGrid').innerHTML=game.plots.map((p,i)=>!openLand.includes(i)?'<button class="plot locked" disabled aria-label="Locked land">🔒<small>Locked</small></button>':p?'<button class="plot" data-plot="'+i+'" aria-label="'+p+'">'+types.find(t=>t.id===p).icon+'<small>'+types.find(t=>t.id===p).name+'</small></button>':'<button class="plot" data-plot="'+i+'" aria-label="Empty land">＋<small>Build</small></button>').join('');
  $('cityBuilds').innerHTML=types.map(t=>'<button data-build="'+t.id+'" class="'+(game.selected===t.id?'selected':'')+'"><span>'+t.icon+'</span>'+t.name+'<small>🪙 '+t.cost+' · +'+t.income+'/collect</small></button>').join('');
  document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{game.selected=b.dataset.build;render()});
  document.querySelectorAll('[data-plot]').forEach(b=>b.onclick=()=>build(Number(b.dataset.plot)));
  save();
 }
-function build(i){if(game.plots[i]){say('That spot is already occupied. Choose an empty tile.');return}const t=types.find(x=>x.id===game.selected);if(game.money<t.cost){say('Not enough coins! Collect income first.');return}game.money-=t.cost;game.plots[i]=t.id;say(t.name+' built! It will earn '+t.income+' coins when you collect.');render()}
+function build(i){if(!unlocked().includes(i)){say('You need to reach a higher level to unlock this land.');return}if(game.plots[i]){say('That spot is already occupied. Choose an empty tile.');return}const t=types.find(x=>x.id===game.selected);if(game.money<t.cost){say('Not enough coins! Collect income first.');return}game.money-=t.cost;game.plots[i]=t.id;say(t.name+' built! It will earn '+t.income+' coins when you collect.');render()}
 function collect(){const n=totalIncome();if(!n){say('Build something first to earn income.');return}game.money+=n;say('You collected '+n+' coins from your city!');render()}
 function next(){const g=goalFor();const done=(!g.type||count(g.type)>=g.count)&&(!g.extra||Object.keys(g.extra).every(k=>count(k)>=g.extra[k]))&&(!g.people||people()>=g.people)&&game.money>=g.cash;if(!done)return;if(game.level>=100){say('YOU DID IT! You built a city through all 100 levels!');$('cityNext').disabled=true;return}game.level++;game.money+=100+game.level*10;const open=Math.min(25,9+Math.floor(game.level/4)*2);say('Level complete! Level '+game.level+' unlocked. Bonus: '+(100+game.level*10)+' coins.');render()}
 function reset(){if(!confirm('Reset your city and start again at Level 1?'))return;game={level:1,money:250,plots:Array(25).fill(null),selected:'house',income:0};game.plots[12]='house';render();say('A fresh little town. Let’s build!')}
