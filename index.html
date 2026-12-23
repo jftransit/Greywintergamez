@@ -372,6 +372,75 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  .arena.outside-view .ringside-table{left:4%!important;top:14%!important;width:31%!important;height:30px!important}
  .arena.outside-view .entrance-ramp{left:79%!important;width:17%!important;bottom:2%!important;height:18%!important;font-size:7px!important}
 }
+ 
+/* Ringside path + depth pass: open the full front lane, separate set pieces,
+   and keep the wrestler on the mat instead of layered over the announcers. */
+.arena.outside-view .ringside-table{
+ left:5%!important;right:auto!important;top:12%!important;bottom:auto!important;
+ width:26%!important;height:38px!important;z-index:52!important;
+ transform:none!important;pointer-events:none!important;
+}
+.arena.outside-view .entrance-ramp{
+ left:43%!important;right:auto!important;bottom:1%!important;
+ width:14%!important;height:12%!important;z-index:22!important;
+ padding:9px 2px 0!important;text-align:center!important;
+ font-size:clamp(7px,1.4vw,9px)!important;letter-spacing:.4px!important;
+}
+.arena.outside-view .ringside-walker-layer{
+ z-index:40!important;overflow:visible!important;pointer-events:none!important;
+}
+.arena.outside-view .ringside-walker-layer .fighter.outside{
+ z-index:41!important;pointer-events:none!important;
+}
+.arena.outside-view .ringside-zone{z-index:3!important}
+.arena.outside-view .ring{z-index:12!important}
+.arena.outside-view .countout-banner{z-index:60!important}
+.arena.outside-view .ref{z-index:55!important}
+@media(max-width:560px){
+ .arena.outside-view .ringside-table{left:4%!important;top:12%!important;width:28%!important;height:32px!important}
+ .arena.outside-view .entrance-ramp{left:43%!important;width:14%!important;bottom:1%!important;height:12%!important;font-size:7px!important}
+}
+/* Broadcast-style visual upgrade: arena lighting, textured canvas, metal,
+   deeper shadows and layered crowd. Still a lightweight 2D game, not 3D. */
+.arena.outside-view{
+ background:radial-gradient(ellipse at 50% 35%,#454b58 0%,#1b202b 48%,#080a10 100%)!important;
+ box-shadow:inset 0 0 90px #000d,0 12px 32px #000b!important;
+}
+.arena.outside-view:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:repeating-linear-gradient(115deg,transparent 0 70px,#ffffff08 72px 74px),
+ radial-gradient(ellipse at 50% -10%,#fff5 0%,transparent 52%);
+}
+.arena.outside-view .crowd{
+ filter:contrast(1.18) saturate(1.18);opacity:.78!important;
+ background:linear-gradient(#090c14aa,#090c1477)!important;
+}
+.arena.outside-view .black-mat{
+ background:
+ repeating-linear-gradient(0deg,#090b10 0 17px,#171b23 18px 19px),
+ repeating-linear-gradient(90deg,transparent 0 38px,#ffffff08 39px 40px)!important;
+ border:5px solid #555d69!important;
+ box-shadow:inset 0 0 55px #000,0 0 0 2px #aeb7c533,0 8px 18px #000c!important;
+}
+.arena.outside-view .barricade{
+ background:repeating-linear-gradient(90deg,#c5cbd3 0 4px,#303743 4px 10px)!important;
+ border-color:#10151d!important;box-shadow:0 5px 9px #000c,inset 0 1px #ffffff66!important;
+}
+.arena.outside-view .ring{
+ filter:drop-shadow(0 10px 12px #000c) saturate(1.12)!important;
+}
+.arena.outside-view .fighter.outside{
+ filter:drop-shadow(0 7px 5px #000d) contrast(1.08)!important;
+}
+.arena.outside-view .entrance-ramp{
+ background:linear-gradient(90deg,#171b24,#515969 15%,#10141d 50%,#515969 85%,#171b24)!important;
+ border:2px solid #9da6b5!important;
+ box-shadow:0 0 18px #000c,inset 0 0 12px #ffffff22!important;
+}
+.arena.outside-view .ringside-table{
+ background:linear-gradient(180deg,#687386,#252c39 48%,#080b12)!important;
+ border:2px solid #c1c9d5!important;box-shadow:0 8px 14px #000d,inset 0 1px #ffffff66!important;
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT</div></header>
@@ -437,16 +506,17 @@ function returnToRing(id){const e=$(id);let x=parseFloat(e.style.left)||50,y=par
 function moveFighter(id,dx,dy=0){
  const e=$(id),outside=e.classList.contains('outside');
  if(outside){
-  let x=parseFloat(e.style.left)||20,y=parseFloat(e.style.top)||88;
-  let nx=Math.max(5,Math.min(95,x+dx*4.5)),ny=Math.max(5,Math.min(96,y+dy*5));
-  // Keep a continuous route around the ring: when UP/DOWN meets the ring,
-  // guide the wrestler around the nearest side instead of freezing the control.
-  const entersRing=nx>22&&nx<78&&ny>22&&ny<78;
-  if(entersRing&&dy!==0){nx=x<50?20:80;ny=Math.max(5,Math.min(96,y+dy*4.5))}
-  else if(entersRing){nx=x;ny=y}
-  // Keep the far-right entrance-ramp footprint clear while preserving the front lane.
-  if(nx>78&&ny>78&&ny<97){nx=78}
-  nx=Math.max(5,Math.min(95,nx));ny=Math.max(5,Math.min(96,ny));
+  let x=parseFloat(e.style.left)||50,y=parseFloat(e.style.top)||88;
+  let nx=Math.max(4,Math.min(96,x+dx*4.2)),ny=Math.max(4,Math.min(96,y+dy*4.8));
+  // The ring is the only blocked area. Route around its nearest edge rather
+  // than stopping movement, so UP/DOWN always advances around the perimeter.
+  const inRing=(a,b)=>a>22&&a<78&&b>22&&b<78;
+  if(inRing(nx,ny)){
+   if(dy<0){nx=x<=50?19:81;ny=Math.max(5,Math.min(96,y-4.8))}
+   else if(dy>0){nx=x<=50?19:81;ny=Math.max(5,Math.min(96,y+4.8))}
+   else if(dx<0){ny=y<=50?19:81;nx=Math.max(5,Math.min(96,x-4.2))}
+   else if(dx>0){ny=y<=50?19:81;nx=Math.max(5,Math.min(96,x+4.2))}
+  }
   e.style.left=nx+'%';e.style.right='auto';e.style.top=ny+'%';syncOutsideCamera();
  }else{
   let x=id==='mickey'?(parseFloat(e.style.left)||18):(parseFloat(e.style.right)||18);
@@ -579,9 +649,8 @@ $('escapeRing').onclick=()=>{if(!started||over||playerDown)return;if(onlineRole=
 function stopWalking(){clearInterval(walkTimer);walkTimer=null}
 let walkTimer=null;
 function walk(dx,dy=0){if(!started||over||cenaDown||playerDown)return;if(onlineRole==='guest'){if(conn&&conn.open)conn.send(dx<0?'left':dx>0?'right':dy<0?'up':'down');return}moveFighter(playerChoice,dx,dy);update()}
-function holdWalk(dx,dy=0){stopWalking();walk(dx,dy);walkTimer=setInterval(()=>walk(dx,dy),105)}
-let suppressWalkClick=false;
-[['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]].forEach(([id,dx,dy])=>{const btn=$(id);btn.style.touchAction='none';btn.onclick=()=>{if(suppressWalkClick){suppressWalkClick=false;return}walk(dx,dy)};btn.onpointerdown=e=>{if(btn.disabled)return;e.preventDefault();suppressWalkClick=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}holdWalk(dx,dy)};btn.onpointerup=e=>{stopWalking();try{btn.releasePointerCapture(e.pointerId)}catch(_){}};btn.onpointercancel=stopWalking;btn.onlostpointercapture=stopWalking;btn.oncontextmenu=e=>e.preventDefault()});
+function holdWalk(dx,dy=0){stopWalking();walk(dx,dy);walkTimer=setInterval(()=>walk(dx,dy),135)}
+[['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]].forEach(([id,dx,dy])=>{const btn=$(id);btn.style.touchAction='none';btn.onclick=null;btn.onpointerdown=e=>{if(btn.disabled)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}holdWalk(dx,dy)};btn.onpointerup=e=>{stopWalking();try{btn.releasePointerCapture(e.pointerId)}catch(_){}};btn.onpointercancel=stopWalking;btn.onlostpointercapture=stopWalking;btn.oncontextmenu=e=>e.preventDefault()});
 document.addEventListener('pointerup',stopWalking);document.addEventListener('pointercancel',stopWalking);window.addEventListener('blur',stopWalking);
 $('punch').onclick=()=>onlineRole==='guest'?(conn&&conn.open&&conn.send('punch')):punch();$('power').onclick=()=>onlineRole==='guest'?(conn&&conn.open&&conn.send('power')):power();$('kickout').onclick=kickOut;$('pin').onclick=null;$('pin').onpointerdown=e=>{e.preventDefault();$('pin').blur();if(onlineRole==='guest'){if(conn&&conn.open)conn.send('pin')}else pin()};$('pin').oncontextmenu=e=>e.preventDefault();$('restart').onclick=reset;$('startMatch').onclick=startMatch;
 $('block').onpointerdown=()=>{if(started&&!over&&!cenaDown){blocking=true;if(onlineRole==='guest'&&conn&&conn.open)conn.send('block');$('block').textContent='🛡 BLOCKING';msg('Blocking!')}};$('block').onpointerup=$('block').onpointerleave=()=>{blocking=false;if(onlineRole==='guest'&&conn&&conn.open)conn.send('unblock');$('block').textContent='🛡 BLOCK'};
