@@ -571,6 +571,17 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
  line-height:1!important;font-size:7px!important;letter-spacing:.25px!important;
  pointer-events:none!important;
 }
+
+/* Final mobile spacing + dependable entrance-ramp label alignment. */
+@media(max-width:560px){
+  .bottom{margin-bottom:7px!important;padding-bottom:max(13px,env(safe-area-inset-bottom))!important}
+  .arena.outside-view .entrance-ramp{display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;padding:0!important}
+  .arena.outside-view .entrance-ramp span{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;display:block!important;width:max-content!important;max-width:140%!important;transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;line-height:1!important;font-size:7px!important;letter-spacing:.2px!important;z-index:2!important}
+}
+@media(min-width:561px){
+  .arena.outside-view .entrance-ramp{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+  .arena.outside-view .entrance-ramp span{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;line-height:1!important}
+}
 </style></head>
 <body><div class="game">
 <header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
