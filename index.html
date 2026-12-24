@@ -800,6 +800,11 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .land-stat small{display:block;font-size:8px;color:#c2d8d2;letter-spacing:.7px;margin-bottom:2px}
 #cityGame .land-exit{padding:7px 9px;border:1px solid #ffffff50;border-radius:8px;background:#753c35;color:#fff;font-weight:900;font-size:10px}
 #cityGame .land-bottom{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:8px 8px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#102c35f5,#163b42e8);border-top:1px solid #ffffff35}
+#cityGame .build-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 4px;color:#d9edcf;font-size:9px;font-weight:1000;letter-spacing:1px}
+#cityGame .build-head button{width:27px;height:25px;border:1px solid #ffffff55;border-radius:7px;background:#8a4a36;color:#fff;font-size:15px;font-weight:1000}
+#cityGame .build-reopen{display:none;width:100%;padding:8px;border:1px solid #ffffff55;border-radius:9px;background:#315c4b;color:#fff;font-size:11px;font-weight:1000}
+#cityGame .land-bottom.build-collapsed .build-head,#cityGame .land-bottom.build-collapsed .build-list{display:none}
+#cityGame .land-bottom.build-collapsed .build-reopen{display:block;margin:0 0 7px}
 #cityGame .build-list{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
 #cityGame .build-list::-webkit-scrollbar{display:none}
 #cityGame .build-choice{flex:0 0 auto;min-width:82px;padding:7px 9px;border:1px solid #ffffff45;border-radius:10px;background:#315c4b;color:white;text-align:center;font-size:10px;font-weight:900}
@@ -851,11 +856,12 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 </div>
 <div class="land-bottom">
  <div class="land-note" id="cityNote">Welcome, Mayor! You have $1,000 and a small house. Explore your island.</div>
+ <div class="build-head"><span>BUILD MENU</span><button type="button" id="buildClose" aria-label="Close build menu">✕</button></div>
  <div class="build-list" id="cityBuilds"></div>
+ <button type="button" class="build-reopen" id="buildReopen">＋ BUILD</button>
  <div class="land-actions">
   <button class="land-action" id="cityChop">🪓 CHOP TREE</button>
   <button class="land-action" id="cityCollect">💰 COLLECT RENT + TAX</button><button class="land-action" id="cityConfirm">✓ CONFIRM BUILD</button><button class="land-action warn" id="cityCancel">✕ CANCEL</button>
-  <button class="land-action" id="cityTax">🏛 TAX OFFICE</button>
   <button class="land-action warn" id="cityReset">↻ RESET</button>
  </div>
 </div>
@@ -1334,7 +1340,10 @@ window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'do
 $('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityCancel').onclick=()=>{state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('Building placement cancelled.')};
 function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
 function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
-$('cityTax').onclick=openTaxPanel;$('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
+$('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
+const buildDock=document.querySelector('#cityGame .land-bottom');
+$('buildClose').onclick=()=>buildDock.classList.add('build-collapsed');
+$('buildReopen').onclick=()=>buildDock.classList.remove('build-collapsed');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taxPanel').classList.contains('show'))closeTaxPanel()});
 $('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);raf=0;lastFrame=0;Object.keys(keys).forEach(k=>keys[k]=false)};
