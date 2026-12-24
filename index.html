@@ -791,404 +791,73 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 <div class="hint">PUNCH TO BUILD STAMINA · WHEN FULL, UNLEASH POWER PUNCH · BLOCK TO PROTECT MICKEY</div></section></div><div id="futureGameSpace" aria-label="Reserved space for another game"></div>
 <section id="cityGame" aria-label="City Builder" style="display:none">
 <style>
-#cityGame{position:fixed;inset:0;z-index:10000;overflow-y:auto;overflow-x:hidden;background:linear-gradient(160deg,#a7d9ee,#e7f3d2 48%,#6caa63);color:#203426;font-family:Arial,sans-serif;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#cityGame{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#143e57;color:#fff;font-family:Arial,sans-serif;touch-action:none}
 #cityGame *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-#cityGame .city-wrap{max-width:900px;margin:auto;padding:12px 12px 36px}
-#cityGame .city-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#285b3b;color:#fff;border:3px solid #e6d49a;border-radius:16px;padding:12px;box-shadow:0 5px 0 #183d2a}
-#cityGame h1{font-size:20px;margin:0}#cityGame h2{font-size:17px;margin:0 0 9px}
-#cityGame button{font:inherit;font-weight:800;border:2px solid #fff8;border-radius:11px;padding:10px;background:#387e49;color:white;box-shadow:0 3px 0 #20512e;touch-action:manipulation}
-#cityGame button:disabled{opacity:.45}
-#cityGame .city-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-#cityGame .stat{background:#fffde8;border:2px solid #d6c58e;border-radius:12px;text-align:center;padding:9px;font-weight:900}
-#cityGame .stat small{display:block;font-size:10px;color:#63765b;margin-bottom:3px}
-#cityGame .city-panel{background:#fffde8;border:2px solid #d6c58e;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 0 #b5a879}
-#cityGame .city-progress{height:12px;border-radius:10px;background:#d5dec4;overflow:hidden;margin-top:7px}
-#cityGame .city-progress i{display:block;height:100%;background:#4baf5d;width:0}
-#cityGame .city-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#7ebc68;border:5px solid #588d4e;border-radius:13px;padding:7px}
-#cityGame .plot{aspect-ratio:1/1;min-width:0;padding:2px!important;border:1px solid #e8e5a7!important;border-radius:8px!important;background:linear-gradient(145deg,#a9d47c,#83b95d)!important;box-shadow:inset 0 -4px #6d9c51!important;font-size:clamp(20px,5vw,34px)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
-#cityGame .plot small{font-size:8px;color:#28432b;line-height:1.1}
-#cityGame .plot.locked{background:repeating-linear-gradient(45deg,#8e9b75,#8e9b75 5px,#aab38f 5px,#aab38f 10px)!important;opacity:.6}
-#cityGame .build-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#cityGame .build-options button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-width:0;padding:9px 4px;background:#397c4b}
-#cityGame .build-options button.selected{outline:3px solid #e5a92f;background:#255b36}
-#cityGame .build-options span{font-size:24px}#cityGame .build-options small{font-size:10px}
-#cityGame .city-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#cityGame .city-actions button{flex:1}
-#cityGame .city-note{min-height:22px;font-size:13px;font-weight:700;color:#375b39;margin-top:8px}
-@media(max-width:480px){#cityGame .city-wrap{padding:8px 8px 28px}#cityGame .city-head{padding:9px}#cityGame .city-stats{gap:5px}#cityGame .stat{padding:7px 3px;font-size:13px}#cityGame .city-grid{gap:4px;padding:5px}#cityGame .build-options{gap:6px}#cityGame .build-options button{font-size:12px}}
-
-/* RETRO ARCADE ARENA: grounded ring, blue ringside floor, crowd and barricades */
-.arena{
- background:
-  radial-gradient(ellipse at 50% 12%,#273b59 0%,#10223e 48%,#080e1c 100%)!important;
- perspective:1100px;
- isolation:isolate;
-}
-.arena:before{
- content:"";position:absolute;inset:0 0 0;z-index:0;pointer-events:none;
- background:
-  repeating-linear-gradient(0deg,transparent 0 22px,#ffffff08 23px 24px),
-  repeating-linear-gradient(90deg,transparent 0 26px,#00000012 27px 28px);
-}
-.arena:after{
- content:"";position:absolute;left:0;right:0;top:0;height:29%;z-index:0;pointer-events:none;
- background:
-  radial-gradient(ellipse at 50% 100%,#d7b08b35,transparent 72%),
-  repeating-linear-gradient(90deg,#111827 0 4px,#263b5c 4px 8px,#111827 8px 12px);
- border-bottom:5px solid #405779;
- box-shadow:0 7px 12px #000a;
-}
-.crowd{
- inset:1% 1% 67%!important;z-index:1!important;
- grid-template-columns:repeat(36,1fr)!important;
- grid-auto-rows:10px!important;gap:2px 1px!important;
- padding:2px 3px!important;overflow:hidden;
- transform:none!important;
- background:linear-gradient(180deg,#080b14,#25212a 75%,#34435c);
- border-bottom:5px solid #667c9e;
- filter:contrast(1.2) saturate(1.25);
-}
-.person{
- width:6px!important;height:7px!important;border-radius:2px 2px 1px 1px!important;
- box-shadow:0 4px 0 1px var(--c),0 7px 1px #000!important;
- image-rendering:pixelated;opacity:1!important;
-}
-.ringside-zone{
- opacity:1!important;z-index:1!important;
-}
-.black-mat{
- inset:27% 2% 5%!important;
- background:
-  repeating-linear-gradient(0deg,#0752ad 0 18px,#06428f 19px 21px),
-  linear-gradient(135deg,#0871d4,#03408a)!important;
- border:0!important;
- box-shadow:inset 0 0 0 5px #12315c,inset 0 0 25px #00152f!important;
-}
-.barricade{
- display:block!important;z-index:6!important;
- background:repeating-linear-gradient(90deg,#b6c4d8 0 3px,#516782 3px 7px,#192b48 7px 10px)!important;
- border:2px solid #1a2943!important;
- box-shadow:0 3px 5px #000b!important;
-}
-.barricade.top,.barricade.bottom{left:1%!important;right:1%!important;height:10px!important}
-.barricade.top{top:29%!important}
-.barricade.bottom{bottom:5%!important}
-.barricade.left,.barricade.right{width:10px!important;top:31%!important;bottom:7%!important}
-.barricade.left{left:1%!important}.barricade.right{right:1%!important}
-.entrance-ramp{display:none!important}
-.arena:not(.outside-view) .ring{
- width:min(82vw,650px)!important;
- height:clamp(225px,34vw,300px)!important;
- flex:0 0 clamp(225px,34vw,300px)!important;
- transform:perspective(950px) rotateX(4deg)!important;
- transform-origin:center center!important;
- z-index:4!important;
- filter:drop-shadow(0 17px 12px #000c);
-}
-.arena:not(.outside-view) .floor{
- left:5%!important;right:5%!important;top:21%!important;bottom:9%!important;
- background:
-  repeating-linear-gradient(0deg,#d6d8e5 0 3px,#c5c9d8 4px 5px),
-  linear-gradient(145deg,#e6e8f1,#9ea9c3)!important;
- border:8px solid #26334d!important;
- box-shadow:inset 0 0 0 3px #eef1fa,0 12px 0 #192943,0 18px 16px #000b!important;
- transform:perspective(700px) rotateX(7deg)!important;
-}
-.arena:not(.outside-view) .rope{
- left:1%!important;right:1%!important;height:6px!important;
- background:linear-gradient(180deg,#f8f8ff,#aebbd0 50%,#fff)!important;
- border:1px solid #566b8b!important;border-radius:1px!important;
- box-shadow:0 3px 3px #000b!important;z-index:9!important;
-}
-.arena:not(.outside-view) .r1{top:29%!important}
-.arena:not(.outside-view) .r2{top:49%!important}
-.arena:not(.outside-view) .r3{top:69%!important}
-.arena:not(.outside-view) .post{
- top:19%!important;bottom:7%!important;width:13px!important;
- background:linear-gradient(90deg,#17233a,#9bb0d0 35%,#263a5d 70%,#0c1729)!important;
- border:2px solid #101d33;z-index:11!important;
- box-shadow:3px 0 5px #0009!important;
-}
-.arena:not(.outside-view) .pad{
- top:20%!important;width:28px!important;height:25px!important;
- border:3px solid #e0e8f5!important;box-shadow:0 3px 5px #000b!important;
- z-index:12!important;border-radius:2px!important;
-}
-.arena:not(.outside-view) .apron{
- left:5%!important;right:5%!important;bottom:0!important;height:19%!important;
- background:linear-gradient(180deg,#a80f26,#610b1a 55%,#280812)!important;
- border-top:5px solid #c5cbd8!important;
- box-shadow:0 10px 12px #000c!important;
- z-index:8!important;
-}
-.arena:not(.outside-view) .apron:after{
- content:"FIGHT NIGHT"!important;top:5px!important;color:#fff!important;
- font-size:clamp(11px,2.4vw,19px)!important;letter-spacing:3px!important;
- text-shadow:2px 2px #111!important;
-}
-.arena:not(.outside-view) .fighter{
- z-index:10!important;filter:drop-shadow(2px 5px 2px #000b)!important;
- image-rendering:pixelated;
-}
-.arena:not(.outside-view) .fighter:after{
- content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:9px;
- border-radius:50%;background:#07101d99;filter:blur(2px);
- z-index:-1;pointer-events:none;
-}
-.arena:not(.outside-view) .ref{z-index:10!important}
-.arena:not(.outside-view) .ringside-table{
- bottom:2%!important;left:7%!important;width:24%!important;height:29px!important;
- border:3px solid #aabbd4!important;border-radius:2px!important;
- background:linear-gradient(#31415e,#0a1325)!important;
- box-shadow:0 5px 8px #000c!important;z-index:13!important;
-}
-.arena:not(.outside-view) .ringside-table:before{
- content:"ANNOUNCERS"!important;font-size:8px!important;padding-top:7px!important;
-}
-.arena:not(.outside-view) .fan-sign{
- z-index:2!important;top:32%!important;background:#17243c!important;
- border-radius:1px!important;box-shadow:2px 3px 0 #050a14!important;
-}
-.arena:not(.outside-view) .sign{
- top:2%!important;z-index:5!important;
- background:#101b31!important;border:2px solid #e5bd58!important;
- box-shadow:0 3px 8px #000b!important;
-}
-@media(max-width:560px){
- .arena:not(.outside-view) .ring{
-  width:92vw!important;height:255px!important;flex-basis:255px!important;
-  transform:perspective(950px) rotateX(4deg)!important;
- }
- .arena:not(.outside-view) .floor{top:20%!important;bottom:9%!important}
- .arena:not(.outside-view) .post{top:18%!important;bottom:7%!important}
- .arena:not(.outside-view) .pad{top:19%!important}
- .arena:not(.outside-view) .apron{height:18%!important}
- .arena:not(.outside-view) .ringside-table{left:4%!important;width:27%!important;bottom:1%!important}
- .crowd{inset:1% 1% 67%!important;grid-template-columns:repeat(28,1fr)!important;grid-auto-rows:9px!important}
- .black-mat{inset:27% 1% 5%!important}
- .barricade.top{top:29%!important}
-}
-
-
-
-
-/* CINEMATIC ARENA VISUAL OVERHAUL — dimensional ring, stadium lighting and ringside finish */
-.arena{
- background:
-  radial-gradient(ellipse at 50% 34%,#46536b 0%,#202b40 38%,#0b1220 78%,#050811 100%)!important;
- perspective:1250px!important;
- isolation:isolate;
-}
-.arena:before{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background:
-  linear-gradient(112deg,transparent 0 28%,#d9eaff18 36%,transparent 45%),
-  linear-gradient(248deg,transparent 0 28%,#d9eaff18 36%,transparent 45%),
-  radial-gradient(ellipse at 50% 0%,#fff2 0%,transparent 55%),
-  repeating-linear-gradient(90deg,transparent 0 49px,#ffffff08 50px 51px);
- mix-blend-mode:screen;
-}
-.arena:after{
- content:"";position:absolute;left:0;right:0;top:0;height:13%;z-index:1;pointer-events:none;
- background:
-  radial-gradient(ellipse at 12% 100%,#f8e8c5aa 0 2px,transparent 5px),
-  radial-gradient(ellipse at 36% 100%,#dceaffaa 0 2px,transparent 5px),
-  radial-gradient(ellipse at 64% 100%,#dceaffaa 0 2px,transparent 5px),
-  radial-gradient(ellipse at 88% 100%,#f8e8c5aa 0 2px,transparent 5px),
-  linear-gradient(180deg,#070b14 0%,#18253a 70%,#34445e 100%);
- border-bottom:3px solid #8397b6;
- box-shadow:0 8px 18px #000c,inset 0 -5px 12px #0008;
-}
-.crowd{
- inset:12% 1% 67%!important;z-index:2!important;
- grid-template-columns:repeat(38,1fr)!important;grid-auto-rows:11px!important;
- gap:2px 1px!important;padding:4px 5px!important;
- background:
-  repeating-linear-gradient(180deg,#101827 0 10px,#202d42 11px 13px,#0b1220 14px 18px),
-  linear-gradient(180deg,#080d18,#39455b)!important;
- border-bottom:6px solid #7186a6;
- box-shadow:0 9px 14px #000a;
- filter:contrast(1.16) saturate(1.3);
-}
-.person{
- width:6px!important;height:8px!important;border-radius:3px 3px 1px 1px!important;
- box-shadow:0 4px 0 1px var(--c),0 7px 2px #000!important;
- filter:drop-shadow(0 0 2px #ffffff25);
-}
-.arena.outside-view .crowd{inset:0 1% 0!important;z-index:2!important}
-.ringside-zone{transition:opacity .3s ease}
-.black-mat{
- inset:18% 3% 7%!important;
- background:
-  repeating-linear-gradient(0deg,#101216 0 23px,#171a20 24px 26px),
-  repeating-linear-gradient(90deg,transparent 0 44px,#ffffff0a 45px 46px),
-  linear-gradient(145deg,#252a33,#080a0e 70%)!important;
- border:4px solid #4b5361!important;
- box-shadow:inset 0 0 0 2px #080a0e,inset 0 0 50px #000,0 8px 18px #000b!important;
-}
-.barricade{
- background:
-  repeating-linear-gradient(90deg,#c5d0dc 0 3px,#65758a 3px 7px,#26374f 7px 11px)!important;
- border:2px solid #111a29!important;
- box-shadow:0 4px 0 #080d16,0 7px 10px #000c!important;
-}
-.barricade.top,.barricade.bottom{height:13px!important}
-.barricade.top{top:18%!important}
-.barricade.bottom{bottom:7%!important}
-.barricade.left,.barricade.right{width:13px!important;top:20%!important;bottom:9%!important}
-.entrance-ramp{
- display:none!important;
- background:
-  repeating-linear-gradient(90deg,#252c38 0 12px,#111722 13px 24px),
-  linear-gradient(90deg,#65758e,#111722 20%,#090d15 50%,#111722 80%,#65758e)!important;
- border:3px solid #a7b5c9!important;
- box-shadow:0 0 18px #8cbaff55,inset 0 0 20px #000!important;
- text-shadow:0 2px 5px #000,0 0 9px #d5e8ff!important;
-}
-.arena.outside-view .entrance-ramp{display:flex!important;z-index:4!important}
-.arena.outside-view .ringside-zone{opacity:1!important}
-.arena:not(.outside-view) .ring{
- width:min(84vw,700px)!important;
- height:clamp(230px,36vw,320px)!important;
- flex:0 0 clamp(230px,36vw,320px)!important;
- transform:perspective(1100px) rotateX(7deg) scale(.99)!important;
- transform-origin:center center!important;
- filter:drop-shadow(0 24px 18px #000d)!important;
-}
-.arena:not(.outside-view) .ring:before{
- content:"";position:absolute;inset:12% 2% 3%;z-index:1;pointer-events:none;
- background:linear-gradient(180deg,#ffffff0b,transparent 35%,#0002);
- border-radius:3px;box-shadow:0 0 0 1px #ffffff18,0 14px 20px #0005;
-}
-.arena:not(.outside-view) .floor{
- left:5%!important;right:5%!important;top:21%!important;bottom:9%!important;
- background:
-  repeating-linear-gradient(0deg,transparent 0 19px,#64718a18 20px 21px),
-  repeating-linear-gradient(90deg,transparent 0 19px,#64718a18 20px 21px),
-  radial-gradient(ellipse at 50% 40%,#f7f8ff 0%,#d9deeb 58%,#aeb8cd 100%)!important;
- border:9px solid #1c2a42!important;
- outline:2px solid #a8b8d1;
- box-shadow:inset 0 0 0 3px #f7f8ff,inset 0 0 25px #65728c55,0 9px 0 #101b2c,0 18px 18px #000c!important;
- transform:perspective(850px) rotateX(8deg)!important;
-}
-.arena:not(.outside-view) .floor:before{
- content:"";position:absolute;inset:8px;
- background:
-  radial-gradient(ellipse at 50% 50%,#ffffff30,transparent 65%),
-  repeating-linear-gradient(135deg,transparent 0 34px,#ffffff15 35px 36px);
- border:1px solid #8b98ad55;
- box-shadow:inset 0 0 22px #59698422;
-}
-.arena:not(.outside-view) .rope{
- height:7px!important;border:1px solid #f5f7ff!important;border-radius:8px!important;
- background:linear-gradient(180deg,#fff 0%,#dce5f3 42%,#7d8ba2 58%,#f8fbff 100%)!important;
- box-shadow:0 3px 4px #000b,0 0 5px #dceaff55!important;
-}
-.arena:not(.outside-view) .post{
- width:14px!important;
- background:linear-gradient(90deg,#101b2c,#7185a4 25%,#e2e9f4 48%,#526783 72%,#101b2c)!important;
- border:2px solid #101a2a!important;
- box-shadow:3px 3px 7px #000c!important;
-}
-.arena:not(.outside-view) .pad{
- background:linear-gradient(145deg,#d72842,#740c20)!important;
- border:3px solid #f1cbd2!important;border-radius:4px!important;
- box-shadow:inset 0 0 0 2px #610b1a,0 4px 6px #000b!important;
-}
-.arena:not(.outside-view) .pad.r{background:linear-gradient(145deg,#428bdc,#143d78)!important}
-.arena:not(.outside-view) .apron{
- left:4%!important;right:4%!important;bottom:0!important;height:20%!important;
- background:
-  linear-gradient(180deg,#d51e3a 0%,#8e1028 36%,#3d0918 100%),
-  repeating-linear-gradient(90deg,transparent 0 40px,#ffffff14 41px 42px)!important;
- border-top:5px solid #dbe4f2!important;
- box-shadow:0 7px 0 #111a2a,0 15px 17px #000d,inset 0 2px 5px #ffffff55!important;
-}
-.arena:not(.outside-view) .apron:after{
- content:"GREYWInter  •  FIGHT NIGHT"!important;
- top:5px!important;color:#fff!important;
- font-size:clamp(10px,2.2vw,18px)!important;letter-spacing:3px!important;
- text-shadow:0 2px 0 #3b0713,0 0 8px #fff8!important;
-}
-.arena:not(.outside-view) .fighter{
- z-index:10!important;
- filter:drop-shadow(0 8px 5px #000b) drop-shadow(0 0 7px #ffffff18)!important;
- image-rendering:auto!important;
-}
-.arena:not(.outside-view) .fighter.alt .fighter-art{filter:drop-shadow(0 8px 4px #000c) saturate(1.2)!important}
-.arena:not(.outside-view) .ringside-table{
- bottom:1%!important;left:5%!important;width:25%!important;height:34px!important;
- border:3px solid #aebbd0!important;border-radius:4px!important;
- background:linear-gradient(180deg,#5b6d89,#202d43 45%,#080e19)!important;
- box-shadow:0 6px 0 #090d16,0 10px 12px #000c,inset 0 1px #ffffff55!important;
-}
-.arena:not(.outside-view) .ringside-table:before{
- content:"ANNOUNCERS  •  LIVE"!important;font-size:8px!important;padding-top:8px!important;
- color:#f2d58d!important;text-shadow:0 1px 3px #000!important;
-}
-.arena:not(.outside-view) .fan-sign{
- border:2px solid #d5e2f4!important;
- box-shadow:0 4px 0 #080e18,0 6px 10px #000b!important;
-}
-.arena:not(.outside-view) .sign{
- background:linear-gradient(180deg,#263954,#0a1220)!important;
- border:2px solid #e9c76e!important;
- box-shadow:0 0 0 3px #101827,0 5px 12px #000c,0 0 20px #e9c76e44!important;
-}
-@media(max-width:560px){
- .arena:not(.outside-view) .ring{
-  width:94vw!important;height:264px!important;flex-basis:264px!important;
-  transform:perspective(1000px) rotateX(6deg)!important;
- }
- .arena:not(.outside-view) .floor{top:20%!important;bottom:9%!important}
- .arena:not(.outside-view) .post{top:18%!important;bottom:7%!important}
- .arena:not(.outside-view) .apron{height:19%!important}
- .arena:not(.outside-view) .ringside-table{left:3%!important;width:28%!important;bottom:1%!important}
- .arena:not(.outside-view) .crowd{inset:12% 1% 67%!important;grid-template-columns:repeat(28,1fr)!important;grid-auto-rows:9px!important}
- .arena.outside-view .crowd{inset:0!important}
- .arena.outside-view .black-mat{inset:18% 2% 7%!important}
- .arena.outside-view .barricade.top{top:18%!important}
-}
-@media(prefers-reduced-motion:no-preference){
- .arena:not(.outside-view):before{animation:stadiumSweep 8s ease-in-out infinite alternate}
-}
-@keyframes stadiumSweep{
- from{filter:brightness(.9)}
- to{filter:brightness(1.18)}
-}
-
-
-/* GROUND THE WRESTLERS ON THE RING CANVAS — no detached perspective plane */
-.arena:not(.outside-view) .ring{
- transform:none!important;
- perspective:none!important;
-}
-.arena:not(.outside-view) .floor{
- transform:none!important;
- top:20%!important;
- bottom:7%!important;
-}
-.arena:not(.outside-view) .fighter{
- top:30%!important;
- z-index:10!important;
-}
-.arena:not(.outside-view) .fighter:after{
- bottom:-3px!important;
-}
-@media(max-width:560px){
- .arena:not(.outside-view) .ring{transform:none!important}
- .arena:not(.outside-view) .floor{transform:none!important;top:19%!important;bottom:7%!important}
- .arena:not(.outside-view) .fighter{top:29%!important}
-}
+#cityGame .land-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cityGame .land-hud{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:5px;padding:calc(7px + env(safe-area-inset-top)) 8px 7px;background:linear-gradient(180deg,#102b36f2,#173b42d9);border-bottom:1px solid #ffffff35;box-shadow:0 3px 12px #061a2a66}
+#cityGame .land-brand{font-size:11px;font-weight:1000;letter-spacing:1px;color:#c8edaa;white-space:nowrap;margin-right:auto}
+#cityGame .land-stat{min-width:0;padding:5px 7px;border:1px solid #ffffff30;border-radius:8px;background:#ffffff13;font-size:10px;font-weight:900;white-space:nowrap}
+#cityGame .land-stat small{display:block;font-size:8px;color:#c2d8d2;letter-spacing:.7px;margin-bottom:2px}
+#cityGame .land-exit{padding:7px 9px;border:1px solid #ffffff50;border-radius:8px;background:#753c35;color:#fff;font-weight:900;font-size:10px}
+#cityGame .land-bottom{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:8px 8px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#102c35f5,#163b42e8);border-top:1px solid #ffffff35}
+#cityGame .build-list{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+#cityGame .build-list::-webkit-scrollbar{display:none}
+#cityGame .build-choice{flex:0 0 auto;min-width:82px;padding:7px 9px;border:1px solid #ffffff45;border-radius:10px;background:#315c4b;color:white;text-align:center;font-size:10px;font-weight:900}
+#cityGame .build-choice b{display:block;font-size:21px;margin-bottom:2px}
+#cityGame .build-choice small{display:block;color:#d7e7d4;font-size:9px;margin-top:3px}
+#cityGame .build-choice.active{outline:2px solid #ffe18b;background:#6c7040}
+#cityGame .land-actions{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#cityGame .land-action{flex:1;min-width:0;padding:9px 6px;border:1px solid #ffffff45;border-radius:9px;background:#367a50;color:white;font-size:10px;font-weight:1000}
+#cityGame .land-action.warn{background:#8a4a36}
+#cityGame .land-note{font-size:10px;color:#e6f2d9;text-align:center;min-height:14px;margin:0 0 5px}
+#cityGame .land-dpad{position:absolute;z-index:7;left:12px;bottom:170px;width:116px;height:116px;pointer-events:none}
+#cityGame .land-dpad button{position:absolute;width:36px;height:36px;border:1px solid #ffffff75;border-radius:9px;background:#102b36d9;color:#fff;font-size:17px;font-weight:1000;pointer-events:auto;touch-action:none}
+#cityGame .land-dpad [data-dir="up"]{left:40px;top:0}
+#cityGame .land-dpad [data-dir="left"]{left:0;top:40px}
+#cityGame .land-dpad [data-dir="right"]{right:0;top:40px}
+#cityGame .land-dpad [data-dir="down"]{left:40px;bottom:0}
+#cityGame .tax-panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 30px));padding:16px;border:2px solid #e5d29b;border-radius:16px;background:#183d39f5;box-shadow:0 12px 35px #0009;display:none}
+#cityGame .tax-panel.show{display:block}
+#cityGame .tax-panel h2{font-size:17px;margin:0 0 8px}
+#cityGame .tax-panel p{font-size:12px;line-height:1.4;color:#d4e4d7}
+#cityGame .tax-panel input{width:100%;accent-color:#e8d17b}
+#cityGame .tax-rate{font-size:25px;font-weight:1000;text-align:center;color:#ffe28c;margin:8px}
+#cityGame .tax-close{width:100%;margin-top:10px;padding:10px;border:0;border-radius:9px;background:#49875a;color:white;font-weight:900}
+#cityGame .land-help{position:absolute;right:10px;top:72px;z-index:4;max-width:140px;padding:7px 9px;border:1px solid #ffffff35;border-radius:9px;background:#102b36c9;color:#e8f2df;font-size:9px;line-height:1.35;text-align:right}
+@media(max-width:420px){#cityGame .land-brand{font-size:9px;letter-spacing:.4px}#cityGame .land-stat{padding:4px 5px;font-size:9px}#cityGame .land-exit{padding:6px 7px;font-size:9px}#cityGame .land-dpad{bottom:166px;transform:scale(.88);transform-origin:bottom left}}
 </style>
-<div class="city-wrap">
-<header class="city-head"><h1>🏡 GREYWInter CITY</h1><button id="cityExit">✕ BACK TO WRESTLING</button></header>
-<div class="city-stats"><div class="stat"><small>YOUR MONEY</small>🪙 <span id="cityMoney">250</span></div><div class="stat"><small>LEVEL</small><span id="cityLevel">1 / 100</span></div><div class="stat"><small>POPULATION</small>👨‍👩‍👧 <span id="cityPeople">2</span></div></div>
-<div class="city-panel"><h2 id="cityGoalTitle">LEVEL 1 — FIRST HOME</h2><div id="cityGoal">Build your first little neighborhood.</div><div class="city-progress"><i id="cityProgress"></i></div><div class="city-actions"><button id="cityCollect">💰 COLLECT INCOME</button><button id="cityNext" disabled>🏆 COMPLETE LEVEL</button></div><div id="cityNote" class="city-note">Welcome! Your tiny plot has one house. Start growing your town.</div></div>
-<div class="city-panel"><h2>🌳 YOUR LAND — TAP AN EMPTY TILE TO BUILD</h2><div id="cityGrid" class="city-grid"></div></div>
-<div class="city-panel"><h2>BUILD SOMETHING</h2><div id="cityBuilds" class="build-options"></div></div>
-<div class="city-panel"><h2>HOW TO PLAY</h2><p style="margin:0;font-size:13px;line-height:1.5">Choose a building, then tap an empty patch of land. Buildings cost coins and earn income. Collect your income, complete each level's goal, and unlock new land. Finish all 100 levels to complete your city!</p><div class="city-actions"><button id="cityReset" style="background:#9b4b39">RESET CITY</button></div></div>
-</div></section>
+<canvas id="landCanvas" class="land-canvas" aria-label="Your island city. Walk around and tap land to build."></canvas>
+<div class="land-hud">
+ <div class="land-brand">🏝 GREYWINTER CITY</div>
+ <div class="land-stat"><small>LEVEL</small><span id="cityLevel">1</span></div>
+ <div class="land-stat"><small>CASH</small>💵 <span id="cityMoney">1,000</span></div>
+ <div class="land-stat"><small>TIME</small><span id="cityTime">08:00</span></div>
+ <div class="land-stat"><small>MAYOR</small><span id="cityPeople">Guest</span></div>
+ <button class="land-exit" id="cityExit">✕</button>
+</div>
+<div class="land-help">Walk anywhere on the island. Build only inside your unlocked land. Tap a tree, then CHOP.</div>
+<div class="land-dpad" aria-label="Movement controls">
+ <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="right">▶</button><button data-dir="down">▼</button>
+</div>
+<div class="tax-panel" id="taxPanel">
+ <h2>🏛 Resident Tax Office</h2>
+ <p>Set the tax rate paid by residents each in-game day. Negative tax means the city gives residents a subsidy and loses money.</p>
+ <div class="tax-rate" id="taxRateLabel">+0%</div>
+ <input id="taxSlider" type="range" min="-10" max="10" step="1" value="0">
+ <p id="taxEffect">At 0%, residents pay no city tax.</p>
+ <button class="tax-close" id="taxClose">SAVE TAX RATE</button>
+</div>
+<div class="land-bottom">
+ <div class="land-note" id="cityNote">Welcome, Mayor! You have $1,000 and a small house. Explore your island.</div>
+ <div class="build-list" id="cityBuilds"></div>
+ <div class="land-actions">
+  <button class="land-action" id="cityChop">🪓 CHOP TREE</button>
+  <button class="land-action" id="cityCollect">💰 COLLECT</button>
+  <button class="land-action" id="cityTax">🏛 TAX OFFICE</button>
+  <button class="land-action warn" id="cityReset">↻ RESET</button>
+ </div>
+</div>
+</section>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script>
 const crowd=document.getElementById('crowd'),colors=['#26232c','#3d3540','#6a4a43','#343e55','#8a6a4d','#4b4a52'];for(let i=0;i<198;i++){let p=document.createElement('i');p.className='person';p.style.setProperty('--c',colors[Math.floor(Math.random()*colors.length)]);crowd.appendChild(p)}
@@ -1395,54 +1064,159 @@ document.querySelectorAll('.pick-btn').forEach(b=>b.onclick=()=>choose(b.dataset
 document.addEventListener('touchmove',e=>{if(document.body.classList.contains('match-active')&&!e.target.closest('#cityGame'))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>{if(!e.target.closest('#cityGame'))e.preventDefault()},{passive:false});document.addEventListener('gesturechange',e=>{if(!e.target.closest('#cityGame'))e.preventDefault()},{passive:false});document.addEventListener('gestureend',e=>{if(!e.target.closest('#cityGame'))e.preventDefault()},{passive:false});document.addEventListener('wheel',e=>{if(document.body.classList.contains('match-active')&&!e.target.closest('#cityGame'))e.preventDefault()},{passive:false});$('pin').addEventListener('focus',()=>$('pin').blur());
 </script><script>
 (function(){
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),canvas=$('landCanvas'),ctx=canvas.getContext('2d');
+const WORLD={w:2400,h:1800,cx:1200,cy:900,rx:1080,ry:760};
 const types=[
- {id:'house',name:'House',icon:'🏠',cost:100,income:18,people:4},
- {id:'farm',name:'Farm',icon:'🌾',cost:80,income:25,people:1},
- {id:'shop',name:'Shop',icon:'🏪',cost:160,income:42,people:3},
- {id:'park',name:'Park',icon:'🌳',cost:120,income:12,people:0},
- {id:'cafe',name:'Cafe',icon:'☕',cost:220,income:58,people:5},
- {id:'factory',name:'Factory',icon:'🏭',cost:350,income:95,people:2}
+ {id:'house',name:'House',icon:'🏠',cost:180,pop:4,color:'#d7b98b'},
+ {id:'shop',name:'Shop',icon:'🏪',cost:260,pop:3,color:'#d5a56b'},
+ {id:'farm',name:'Farm',icon:'🌾',cost:220,pop:1,color:'#9dba69'},
+ {id:'park',name:'Park',icon:'🌳',cost:160,pop:0,color:'#75a96a'},
+ {id:'cafe',name:'Cafe',icon:'☕',cost:320,pop:5,color:'#bd8b6c'},
+ {id:'factory',name:'Factory',icon:'🏭',cost:500,pop:2,color:'#9ba4a7'}
 ];
-const goals=[
- {label:'Build 2 houses',type:'house',count:2,cash:0},
- {label:'Build 1 farm and 2 houses',type:'farm',count:1,extra:{house:2},cash:80},
- {label:'Build 1 shop',type:'shop',count:1,cash:100},
- {label:'Grow to 12 residents',people:12,cash:150},
- {label:'Build 2 farms and 2 houses',type:'farm',count:2,extra:{house:2},cash:200}
+let state={money:1000,tax:0,seconds:8*60,level:1,buildings:[],trees:[],selected:'house',player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:'Welcome, Mayor! You have $1,000 and a small house. Explore your island.'};
+let keys={up:false,down:false,left:false,right:false},raf=0,lastFrame=0,drag=null;
+const fixed=[
+ {id:'cityhall',name:'City Hall',icon:'🏛️',x:1200,y:900,w:104,h:82,color:'#d8d0b5',permanent:true},
+ {id:'police',name:'Police',icon:'🚓',x:1000,y:820,w:94,h:66,color:'#8ba9c5',permanent:true},
+ {id:'hospital',name:'Hospital',icon:'🏥',x:1390,y:790,w:100,h:70,color:'#e7e8df',permanent:true},
+ {id:'fire',name:'Fire Dept',icon:'🚒',x:1420,y:1020,w:98,h:68,color:'#c96c55',permanent:true},
+ {id:'tax',name:'Tax Office',icon:'🏛️',x:1000,y:1030,w:88,h:64,color:'#d9c48d',permanent:true}
 ];
-let game={level:1,money:250,plots:Array(25).fill(null),selected:'house',income:0};
-game.plots[12]='house';
-let noteTimer;
-function goalFor(){const base=goals[(game.level-1)%goals.length];const scale=Math.floor((game.level-1)/5);return {...base,count:base.count?base.count+Math.floor(scale/2):undefined,cash:(base.cash||0)+scale*60,people:base.people?base.people+scale*3:undefined}}
-function count(type){return game.plots.filter(x=>x===type).length}
-function people(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.people||0),0)}
-function totalIncome(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.income||0),0)}
-function unlocked(){const n=Math.min(25,9+Math.floor((game.level-1)/5)*2);return Array.from({length:25},(_,i)=>i).sort((a,b)=>{const dist=i=>Math.max(Math.abs(Math.floor(i/5)-2),Math.abs(i%5-2));return dist(a)-dist(b)||a-b}).slice(0,n)}
-function say(t){$('cityNote').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{$('cityNote').textContent='Tap an empty tile to place your selected building.'},4000)}
-function save(){try{localStorage.setItem('greywinter_city_save',JSON.stringify(game))}catch(e){}}
-function render(){
- $('cityMoney').textContent=game.money.toLocaleString();$('cityLevel').textContent=game.level+' / 100';$('cityPeople').textContent=people().toLocaleString();
- const g=goalFor();$('cityGoalTitle').textContent='LEVEL '+game.level+' — '+(game.level===1?'FIRST HOME':'GROW YOUR TOWN');
- let parts=[];if(g.type)parts.push(count(g.type)+' / '+g.count+' '+g.type+'(s)');if(g.extra)Object.keys(g.extra).forEach(k=>parts.push(count(k)+' / '+g.extra[k]+' '+k+'s'));if(g.people)parts.push(people()+' / '+g.people+' residents');if(g.cash)parts.push('Collect '+g.cash+' coins');$('cityGoal').textContent=g.label+' · '+parts.join(' · ');
- const done=(!g.type||count(g.type)>=g.count)&&(!g.extra||Object.keys(g.extra).every(k=>count(k)>=g.extra[k]))&&(!g.people||people()>=g.people)&&game.money>=g.cash;
- $('cityNext').disabled=!done;$('cityNext').textContent=game.level===100?'🏆 FINISH THE CITY':'🏆 COMPLETE LEVEL';
- $('cityProgress').style.width=(done?100:Math.min(95,(count(g.type||'house')/Math.max(1,g.count||1))*100))+'%';
- const openLand=unlocked();$('cityGrid').innerHTML=game.plots.map((p,i)=>!openLand.includes(i)?'<button class="plot locked" disabled aria-label="Locked land">🔒<small>Locked</small></button>':p?'<button class="plot" data-plot="'+i+'" aria-label="'+p+'">'+types.find(t=>t.id===p).icon+'<small>'+types.find(t=>t.id===p).name+'</small></button>':'<button class="plot" data-plot="'+i+'" aria-label="Empty land">＋<small>Build</small></button>').join('');
- $('cityBuilds').innerHTML=types.map(t=>'<button data-build="'+t.id+'" class="'+(game.selected===t.id?'selected':'')+'"><span>'+t.icon+'</span>'+t.name+'<small>🪙 '+t.cost+' · +'+t.income+'/collect</small></button>').join('');
- document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{game.selected=b.dataset.build;render()});
- document.querySelectorAll('[data-plot]').forEach(b=>b.onclick=()=>build(Number(b.dataset.plot)));
- save();
+function note(t){state.note=t;$('cityNote').textContent=t}
+function rnd(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function island(x,y){let dx=(x-WORLD.cx)/WORLD.rx,dy=(y-WORLD.cy)/WORLD.ry;return dx*dx+dy*dy<1}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function setupWorld(){
+ state.trees=[];
+ for(let i=0;i<190;i++){
+  const x=160+rnd(i+1)*2080,y=130+rnd(i+501)*1540;
+  if(!island(x,y))continue;
+  if(fixed.some(b=>Math.hypot(x-b.x,y-b.y)<115))continue;
+  if(Math.hypot(x-1200,y-1110)<115)continue;
+  state.trees.push({x,y,r:13+rnd(i+900)*9,cut:false});
+ }
+ state.buildings=[{id:'home',type:'house',name:'Small House',x:1200,y:1110,w:76,h:58,color:'#d8b889',pop:4}];
 }
-function build(i){if(!unlocked().includes(i)){say('You need to reach a higher level to unlock this land.');return}if(game.plots[i]){say('That spot is already occupied. Choose an empty tile.');return}const t=types.find(x=>x.id===game.selected);if(game.money<t.cost){say('Not enough coins! Collect income first.');return}game.money-=t.cost;game.plots[i]=t.id;say(t.name+' built! It will earn '+t.income+' coins when you collect.');render()}
-function collect(){const n=totalIncome();if(!n){say('Build something first to earn income.');return}game.money+=n;say('You collected '+n+' coins from your city!');render()}
-function next(){const g=goalFor();const done=(!g.type||count(g.type)>=g.count)&&(!g.extra||Object.keys(g.extra).every(k=>count(k)>=g.extra[k]))&&(!g.people||people()>=g.people)&&game.money>=g.cash;if(!done)return;if(game.level>=100){say('YOU DID IT! You built a city through all 100 levels!');$('cityNext').disabled=true;return}game.level++;game.money+=100+game.level*10;const open=Math.min(25,9+Math.floor(game.level/4)*2);say('Level complete! Level '+game.level+' unlocked. Bonus: '+(100+game.level*10)+' coins.');render()}
-function reset(){if(!confirm('Reset your city and start again at Level 1?'))return;game={level:1,money:250,plots:Array(25).fill(null),selected:'house',income:0};game.plots[12]='house';render();say('A fresh little town. Let’s build!')}
-function init(){try{const old=JSON.parse(localStorage.getItem('greywinter_city_save')||'null');if(old&&old.plots&&old.plots.length===25&&old.level>=1&&old.level<=100)game={...game,...old}}catch(e){}render()}
-$('openCity').onclick=()=>{$('cityGame').style.display='block';init()};
-$('cityExit').onclick=()=>{$('cityGame').style.display='none'};
-$('cityCollect').onclick=collect;$('cityNext').onclick=next;$('cityReset').onclick=reset;
-init();
+function unlockedRadius(){return 420+(state.level-1)*150}
+function residents(){return state.buildings.reduce((n,b)=>n+(b.pop||0),0)}
+function totalDailyTax(){return Math.round(residents()*state.tax*1.5)}
+function resize(){const dpr=Math.min(2,window.devicePixelRatio||1),r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0)}
+function updateHud(){
+ $('cityMoney').textContent=Math.floor(state.money).toLocaleString();
+ $('cityLevel').textContent=state.level;
+ const h=Math.floor(state.seconds/60)%24,m=Math.floor(state.seconds)%60;
+ $('cityTime').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+ $('cityPeople').textContent='Guest';
+}
+function drawWater(w,h,camX,camY){
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1b6680');g.addColorStop(.5,'#2e91a1');g.addColorStop(1,'#164e70');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#c4f1e5';ctx.lineWidth=2;
+ for(let i=0;i<34;i++){let x=(i*137+state.seconds*1.8)%(w+180)-90,y=(i*79)%h;ctx.beginPath();ctx.ellipse(x,y,28+(i%4)*7,5,0,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+}
+function pathIsland(cx,cy,rx,ry){ctx.beginPath();for(let i=0;i<=100;i++){let a=i/100*Math.PI*2;let wobble=1+Math.sin(a*7)*.012+Math.cos(a*11)*.009;let x=cx+Math.cos(a)*rx*wobble,y=cy+Math.sin(a)*ry*wobble;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath()}
+function drawIsland(){
+ ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
+ pathIsland(WORLD.cx,WORLD.cy,WORLD.rx+34,WORLD.ry+34);ctx.fillStyle='#cbb77f';ctx.shadowColor='#082c37';ctx.shadowBlur=24;ctx.fill();ctx.shadowBlur=0;
+ pathIsland(WORLD.cx,WORLD.cy,WORLD.rx,WORLD.ry);let g=ctx.createLinearGradient(400,300,1900,1500);g.addColorStop(0,'#8fbd72');g.addColorStop(.55,'#6fa65d');g.addColorStop(1,'#4f8b52');ctx.fillStyle=g;ctx.fill();
+ ctx.save();ctx.clip();
+ for(let i=0;i<520;i++){let x=rnd(i+300)*WORLD.w,y=rnd(i+900)*WORLD.h;if(!island(x,y))continue;ctx.fillStyle=i%2?'#b4d18a22':'#315f3b20';ctx.beginPath();ctx.ellipse(x,y,5+rnd(i+55)*18,3+rnd(i+77)*10,rnd(i+66)*3,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ ctx.strokeStyle='#e9d59a';ctx.lineWidth=7;pathIsland(WORLD.cx,WORLD.cy,WORLD.rx-3,WORLD.ry-3);ctx.stroke();
+ ctx.restore();
+}
+function drawTree(t){
+ if(t.cut)return;const x=t.x-state.camera.x,y=t.y-state.camera.y;
+ ctx.fillStyle='#254b37';ctx.beginPath();ctx.ellipse(x+3,y+13,t.r*.85,t.r*.4,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#6b4d31';ctx.fillRect(x-3,y-1,6,17);
+ ctx.fillStyle='#2e7145';ctx.beginPath();ctx.arc(x,y-5,t.r,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#5d9a55';ctx.beginPath();ctx.arc(x-5,y-10,t.r*.63,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#91bf6b';ctx.beginPath();ctx.arc(x-8,y-13,t.r*.28,0,Math.PI*2);ctx.fill();
+}
+function drawBuilding(b){
+ const x=b.x-state.camera.x,y=b.y-state.camera.y,w=b.w||84,h=b.h||62;
+ ctx.fillStyle='#1d3a3266';ctx.beginPath();ctx.ellipse(x,y+h*.43,w*.62,12,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=b.color||'#d5b58a';ctx.fillRect(x-w/2,y-h/2,w,h);
+ ctx.fillStyle='#ffffff55';ctx.fillRect(x-w/2,y-h/2,w,6);
+ ctx.fillStyle='#6d5140';ctx.beginPath();ctx.moveTo(x-w/2-5,y-h/2);ctx.lineTo(x,y-h/2-19);ctx.lineTo(x+w/2+5,y-h/2);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#7ab2bf';for(let i=-1;i<=1;i++){ctx.fillRect(x+i*22-6,y-8,12,13)}
+ ctx.fillStyle='#604a39';ctx.fillRect(x-7,y+9,14,h/2-9);
+ ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(b.name||types.find(t=>t.id===b.type)?.name||b.id,x,y+h/2+14);
+ if(b.permanent){ctx.fillStyle='#f6e2a1';ctx.font='bold 8px Arial';ctx.fillText('CITY SERVICE',x,y+h/2+25)}
+}
+function drawPlayer(){
+ const x=state.player.x-state.camera.x,y=state.player.y-state.camera.y;
+ ctx.fillStyle='#173b3266';ctx.beginPath();ctx.ellipse(x,y+13,13,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#254d92';ctx.fillRect(x-8,y-4,16,18);
+ ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(x,y-11,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f3f1df';ctx.fillRect(x-7,y+1,14,4);
+ ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('YOU',x,y+28);
+}
+function drawUnlock(){
+ const x=1200-state.camera.x,y=900-state.camera.y;
+ ctx.save();ctx.strokeStyle='#fff2b0aa';ctx.lineWidth=2;ctx.setLineDash([9,8]);ctx.beginPath();ctx.ellipse(x,y,unlockedRadius(),unlockedRadius()*.72,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+}
+function render(){
+ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
+ ctx.save();ctx.translate(0,0);drawIsland();drawUnlock();
+ state.trees.forEach(drawTree);fixed.forEach(drawBuilding);state.buildings.forEach(drawBuilding);drawPlayer();
+ const night=state.seconds/1440,light=Math.max(0,Math.min(1,(Math.cos((night-.5)*Math.PI*2)+.12)/1.12));
+ if(light<.55){ctx.fillStyle='rgba(9,20,52,'+((.55-light)*.7)+')';ctx.fillRect(0,0,w,h)}
+ ctx.restore();
+}
+function cameraFollow(){
+ const r=canvas.getBoundingClientRect(),targetX=state.player.x-r.width/2,targetY=state.player.y-r.height/2;
+ state.camera.x+=(targetX-state.camera.x)*.12;state.camera.y+=(targetY-state.camera.y)*.12;
+ state.camera.x=Math.max(-30,Math.min(WORLD.w-r.width+30,state.camera.x));state.camera.y=Math.max(-30,Math.min(WORLD.h-r.height+30,state.camera.y));
+}
+function tick(ts){
+ if(!lastFrame)lastFrame=ts;const dt=Math.min(.04,(ts-lastFrame)/1000);lastFrame=ts;
+ let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+ if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const nx=state.player.x+dx*170*dt,ny=state.player.y+dy*170*dt;if(island(nx,ny)){state.player.x=nx;state.player.y=ny}}
+ state.seconds+=dt*2.2;if(state.seconds>=1440){state.seconds-=1440;const tax=totalDailyTax();state.money+=tax;note('A new day begins. Resident tax '+(tax>=0?'earned ':'cost ')+(tax>=0?'$':'-$')+Math.abs(tax)+'.');}
+ cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
+}
+function build(type,x,y){
+ const t=types.find(a=>a.id===type);if(!t)return;
+ if(Math.hypot(x-1200,y-900)>unlockedRadius()){note('That land is still locked for building. You can still walk there!');return}
+ if(!island(x,y)){note('You can only build on the island.');return}
+ if(state.money<t.cost){note('Not enough cash for that building.');return}
+ if([...fixed,...state.buildings].some(b=>Math.hypot(x-b.x,y-b.y)<75)||state.trees.some(tr=>!tr.cut&&Math.hypot(x-tr.x,y-tr.y)<28)){note('That spot is occupied. Chop nearby trees or choose another spot.');return}
+ state.money-=t.cost;state.buildings.push({id:'b'+Date.now(),type:t.id,name:t.name,x,y,w:74,h:56,color:t.color,pop:t.pop});
+ const nextLevel=1+Math.floor((state.buildings.length-1)/3);if(nextLevel>state.level){state.level=nextLevel;note('LEVEL UP! Your buildable land has expanded.')}else note(t.name+' built! You can keep exploring the rest of the island.');
+}
+function findAt(x,y){return state.trees.find(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+10)}
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+state.camera.x,y:e.clientY-r.top+state.camera.y}}
+canvas.addEventListener('pointerdown',e=>{
+ const p=canvasPoint(e),tree=findAt(p.x,p.y);
+ if(tree){state.selectedTree=tree;note('Tree selected. Tap CHOP TREE to clear it.');return}
+ if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
+ build(state.selected,p.x,p.y);
+});
+function chop(){const t=state.selectedTree;if(!t||t.cut){note('Tap a tree on the land first.');return}if(Math.hypot(t.x-state.player.x,t.y-state.player.y)>190){note('Walk closer to the tree before chopping it.');return}t.cut=true;state.selectedTree=null;state.money+=15;note('Tree cleared. +$15 for the timber.')}
+function taxUpdate(){const v=Number($('taxSlider').value);state.tax=v;$('taxRateLabel').textContent=(v>0?'+':'')+v+'%';const daily=totalDailyTax();$('taxEffect').textContent=v===0?'At 0%, residents pay no city tax.':(v>0?'Estimated city income: ':'Estimated city subsidy: ')+(daily<0?'-$'+Math.abs(daily):'$'+daily)+' per in-game day.'}
+function renderBuilds(){
+ $('cityBuilds').innerHTML=types.map(t=>'<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>$'+t.cost+'</small></button>').join('');
+ document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.build;renderBuilds();note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an unlocked empty area to place it.');}));
+}
+function setMove(dir,on){keys[dir]=on}
+document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
+ const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setMove(d,true)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setMove(d,false)));
+});
+window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
+window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
+$('cityChop').onclick=chop;
+$('cityCollect').onclick=()=>{const amount=state.buildings.reduce((n,b)=>n+(b.type==='shop'?22:b.type==='cafe'?30:b.type==='farm'?15:0),0);const tax=totalDailyTax();state.money+=Math.max(0,amount);note('Collected $'+amount+' in business income. Resident tax is settled at each new day.');updateHud()};
+$('cityTax').onclick=()=>{$('taxPanel').classList.add('show');taxUpdate()};
+$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=()=>{$('taxPanel').classList.remove('show');note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.')};
+$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,level:1,buildings:[],trees:[],selected:'house',player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
+$('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);Object.keys(keys).forEach(k=>keys[k]=false)};
+$('openCity').onclick=()=>{$('cityGame').style.display='block';resize();if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}};
+window.addEventListener('resize',resize);
+setupWorld();renderBuilds();resize();updateHud();note(state.note);
 })();
 </script></body></html>
 <!-- deploy-refresh-2026-12-23-02 -->
+</body></html>
