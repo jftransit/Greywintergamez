@@ -1200,7 +1200,7 @@ function updateTraffic(dt){
   if(car.caughtFlash>0)car.caughtFlash=Math.max(0,car.caughtFlash-dt);
   advanceRoadAgent(car,dt,car.speed);
  });
- (state.cops||[]).forEach(c=>advanceRoadAgent(c,dt,c.speed));
+ (state.cops||[]).forEach(c=>{const nearPed=pedestrianPositions().some(p=>Math.hypot(c.x-p.x,c.y-p.y)<62);if(!nearPed)advanceRoadAgent(c,dt,c.speed)});
 }
 function drawOneVehicle(car,police=false){
  const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
