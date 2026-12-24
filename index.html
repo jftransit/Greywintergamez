@@ -1367,10 +1367,42 @@ function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a ho
 function chop(){const t=state.selectedTree;if(!t||t.cut||Math.hypot(t.x-state.player.x,t.y-state.player.y)>t.r+16){note('You must be touching a tree to chop it.');return}t.cut=true;state.selectedTree=null;$('cityChop').classList.remove('ready');state.money+=15;note('Tree cleared. +$15 for the timber.')}
 function taxUpdate(){const v=Number($('taxSlider').value);state.tax=v;$('taxRateLabel').textContent=(v>0?'+':'')+v+'%';const daily=totalDailyTax();$('taxEffect').textContent=v===0?'At 0%, residents pay no city tax.':(v>0?'Estimated city income: ':'Estimated city subsidy: ')+(daily<0?'-$'+Math.abs(daily):'$'+daily)+' per in-game day.'}
 function renderBuilds(){
- $('cityBuilds').innerHTML='<button class="build-choice" data-build="road"><b>🛣️</b>Road<small>Road tools</small></button>'+types.map(t=>{
+ const list=$('cityBuilds');
+ list.innerHTML='';
+ const road=document.createElement('button');
+ road.type='button';road.className='build-choice';road.dataset.build='road';
+ road.innerHTML='<b>🛣️</b>Road<small>Road tools</small>';
+ road.addEventListener('click',()=>{
+  roadMenuOpen=!roadMenuOpen;
+  $('roadSubmenu').classList.toggle('open',roadMenuOpen);
+  if(roadMenuOpen){
+   roadTool='off';roadStart=null;
+   $('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');
+   $('cityGame').classList.remove('mode-active');
+   note('Road selected. Choose Add Road or Remove Road below.');
+  }else{
+   roadTool='off';roadStart=null;$('cityGame').classList.remove('mode-active');
+   note('Road menu closed.');
+  }
+ });
+ list.appendChild(road);
+ types.forEach(t=>{
   const unlock=t.id==='house'?1:t.id==='farm'?1:t.id==='shop'?2:3;
-  if(state.level<unlock)return '';
-  return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>
+  if(state.level<unlock)return;
+  const b=document.createElement('button');
+  b.type='button';b.className='build-choice '+(state.selected===t.id?'active':'');
+  b.dataset.build=t.id;
+  b.innerHTML='<b>'+t.icon+'</b>'+t.name+'<small>$'+t.cost+'</small>';
+  b.addEventListener('click',()=>{
+   roadMenuOpen=false;$('roadSubmenu').classList.remove('open');
+   roadTool='off';roadStart=null;$('cityGame').classList.remove('mode-active');
+   state.selected=t.id;renderBuilds();
+   note('Selected '+t.name+'. Tap an empty lot to preview placement.');
+  });
+  list.appendChild(b);
+ });
+ $('roadSubmenu').classList.toggle('open',roadMenuOpen);
+}
 function setMove(dir,on){keys[dir]=on}
 setTimeout(()=>{$('landHelp').classList.add('fade')},4000);
 $('cityChop').classList.remove('ready');
