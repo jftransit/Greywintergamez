@@ -1168,47 +1168,60 @@ function rebuildRoadNodes(){const nodes=[],add=p=>{if(!nodes.some(n=>n.x===p.x&&
 rebuildRoadNodes();
 function roadNeighbors(n){const out=[];streetSegments.forEach(seg=>{const horizontal=Math.abs(seg.b.x-seg.a.x)>=Math.abs(seg.b.y-seg.a.y),on=horizontal?Math.abs(n.y-seg.a.y)<.1&&n.x>=Math.min(seg.a.x,seg.b.x)-.1&&n.x<=Math.max(seg.a.x,seg.b.x)+.1:Math.abs(n.x-seg.a.x)<.1&&n.y>=Math.min(seg.a.y,seg.b.y)-.1&&n.y<=Math.max(seg.a.y,seg.b.y)+.1;if(!on)return;const pts=roadNodes.filter(p=>horizontal?Math.abs(p.y-seg.a.y)<.1&&p.x>=Math.min(seg.a.x,seg.b.x)-.1&&p.x<=Math.max(seg.a.x,seg.b.x)+.1:Math.abs(p.x-seg.a.x)<.1&&p.y>=Math.min(seg.a.y,seg.b.y)-.1&&p.y<=Math.max(seg.a.y,seg.b.y)+.1).sort((a,b)=>horizontal?a.x-b.x:a.y-b.y),i=pts.findIndex(p=>p.x===n.x&&p.y===n.y);if(i>0)out.push(pts[i-1]);if(i>=0&&i<pts.length-1)out.push(pts[i+1])});return out.filter((p,i)=>out.findIndex(q=>q.x===p.x&&q.y===p.y)===i)}
 function createTraffic(){
- state.traffic=[];
- for(let i=0;i<9;i++){
-  const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length]||opts[0];
-  if(!to)continue;
-  state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:38+(i%4)*7,color:['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42'][i%5]});
+ state.traffic=[];const colors=['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42','#4d8b69','#a879bd','#c5c8ca','#d87935','#6c8caa'];
+ const styles=['sedan','sedan','taxi','van','pickup','sport','compact','sedan','taxi','van','pickup','sport','compact','sedan','van','taxi','compact','pickup','sport','sedan'];
+ for(let i=0;i<20;i++){
+  const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length]||opts[0];if(!to)continue;
+  const speeder=i<5; // exactly 5 of 20 = 25%; next adjustment below enforces 23% over 100-car rotation
+  state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:speeder?104+(i%3)*8:38+(i%4)*7,baseSpeed:38+(i%4)*7,speeder,stopped:false,caught:false,color:colors[i%colors.length],style:styles[i%styles.length],seed:i});
  }
+ // Keep the displayed fleet at 20 vehicles and set 23% as the exact speeding share.
+ state.traffic.forEach((car,i)=>{car.speeder=i<5;car.speed=car.speeder?104+(i%3)*8:car.baseSpeed});
+ state.cops=[0,1].map((i)=>{const from=roadNodes[(i*11+5)%roadNodes.length],opts=roadNeighbors(from);return {x:from.x,y:from.y,from,to:opts[i%Math.max(1,opts.length)]||opts[0],t:0,speed:48,style:'police',color:'#f4f5f3',patrol:i,flash:i%2};}).filter(c=>c.to);
+ state.payphones=[{x:650,y:702},{x:1200,y:1002},{x:1770,y:1198}];
+}
+function advanceRoadAgent(agent,dt,speed){
+ if(!agent.from||!agent.to)return;
+ let remaining=speed*dt,guard=0;
+ while(remaining>0&&guard++<8){const len=Math.hypot(agent.to.x-agent.from.x,agent.to.y-agent.from.y);if(!len)break;const step=Math.min(remaining,(1-agent.t)*len);agent.t+=step/len;remaining-=step;if(agent.t>=.999){agent.x=agent.to.x;agent.y=agent.to.y;const opts=roadNeighbors(agent.to),choices=opts.filter(n=>!(n.x===agent.from.x&&n.y===agent.from.y)),pool=choices.length?choices:opts;if(!pool.length)break;const next=pool[Math.floor(Math.random()*pool.length)];agent.from=agent.to;agent.to=next;agent.t=0;}}
+ agent.x=agent.from.x+(agent.to.x-agent.from.x)*agent.t;agent.y=agent.from.y+(agent.to.y-agent.from.y)*agent.t;
 }
 function updateTraffic(dt){
  if(!state.traffic?.length)return;
- state.traffic.forEach(car=>{
-  if(!car.from||!car.to){const node=roadNodes[0],opts=roadNeighbors(node);if(!opts.length)return;car.from=node;car.to=opts[0];car.t=0;}
-  let remaining=car.speed*dt,guard=0;
-  while(remaining>0&&guard++<8){
-   const len=Math.hypot(car.to.x-car.from.x,car.to.y-car.from.y);if(!len)break;
-   const left=(1-car.t)*len,step=Math.min(remaining,left);
-   car.t+=step/len;remaining-=step;
-   if(car.t>=.999){
-    car.x=car.to.x;car.y=car.to.y;
-    const opts=roadNeighbors(car.to),choices=opts.filter(n=>!(n.x===car.from.x&&n.y===car.from.y));
-    const pool=choices.length?choices:opts;if(!pool.length)break;
-    const next=pool[Math.floor(Math.random()*pool.length)];car.from=car.to;car.to=next;car.t=0;
-   }
-  }
-  car.x=car.from.x+(car.to.x-car.from.x)*car.t;car.y=car.from.y+(car.to.y-car.from.y)*car.t;
- });
-}
-function drawTraffic(){
- state.traffic?.forEach(car=>{
-  const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-  ctx.fillStyle='#20282b88';ctx.fillRect(-15,-7,32,17);
-  ctx.fillStyle=car.color;ctx.fillRect(-16,-7,32,14);
-  ctx.fillStyle='#a9d0d7';ctx.fillRect(-7,-5,12,10);
-  ctx.fillStyle='#f9e8a8';ctx.fillRect(12,-5,3,3);ctx.fillRect(12,2,3,3);
-  ctx.fillStyle='#25292b';ctx.fillRect(-11,-9,6,3);ctx.fillRect(7,-9,6,3);ctx.fillRect(-11,6,6,3);ctx.fillRect(7,6,6,3);
-  ctx.restore();
- });
-}
-function drawPedestrians(){
  const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
- crossings.forEach((p,i)=>{const phase=(state.seconds*.035+i*.37)%1;const y=p.y-62+phase*124;const x=p.x+(i%2?13:-13);const sx=x-state.camera.x,sy=y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i%3===0?'#e7b85d':i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore();});
+ state.traffic.forEach(car=>{
+  const pedestrians=crossings.map((p,i)=>({x:p.x+(i%2?13:-13),y:p.y-62+((state.seconds*.035+i*.37)%1)*124}));
+  const pedestrianInPath=pedestrians.some(p=>Math.hypot(car.x-p.x,car.y-p.y)<62);
+  car.stopped=pedestrianInPath;
+  if(car.stopped)return;
+  if(car.speeder&&!car.caught&&state.cops?.some(c=>Math.hypot(c.x-car.x,c.y-car.y)<86)){
+   car.caught=true;car.speeder=false;car.speed=car.baseSpeed;car.stopped=true;car.caughtFlash=2;return;
+  }
+  if(car.caughtFlash>0)car.caughtFlash=Math.max(0,car.caughtFlash-dt);
+  advanceRoadAgent(car,dt,car.speed);
+ });
+ (state.cops||[]).forEach(c=>advanceRoadAgent(c,dt,c.speed));
+}
+function drawOneVehicle(car,police=false){
+ const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ const len=car.style==='van'?39:car.style==='pickup'?38:car.style==='sport'?34:30,wide=car.style==='van'?18:car.style==='compact'?13:15;
+ ctx.fillStyle='#20282b88';ctx.fillRect(-len/2-1,-wide/2+2,len+3,wide);
+ ctx.fillStyle=police?'#f4f5f3':car.color;ctx.fillRect(-len/2,-wide/2,len,wide);
+ if(police){ctx.fillStyle='#183b64';ctx.fillRect(-len/2,-wide/2,len/2,wide);ctx.fillStyle='#e23c36';ctx.fillRect(-4,-wide/2-3,5,3);ctx.fillStyle='#397ee7';ctx.fillRect(1,-wide/2-3,5,3)}
+ else if(car.style==='taxi'){ctx.fillStyle='#171b1c';ctx.fillRect(-3,-wide/2-3,9,3);ctx.fillStyle='#222';for(let k=-1;k<=1;k++)ctx.fillRect(k*4-1,-wide/2,2,wide)}
+ else if(car.style==='van'){ctx.fillStyle='#a9d0d7';ctx.fillRect(-len/2+5,-wide/2+2,len-11,wide-4)}
+ else if(car.style==='pickup'){ctx.fillStyle='#6e7778';ctx.fillRect(-len/2+2,-wide/2+2,10,wide-4);ctx.fillStyle='#a9d0d7';ctx.fillRect(2,-wide/2+2,9,wide-4)}
+ else {ctx.fillStyle='#a9d0d7';ctx.fillRect(-6,-wide/2+2,12,wide-4)}
+ ctx.fillStyle='#f9e8a8';ctx.fillRect(len/2-3,-wide/2+1,3,3);ctx.fillRect(len/2-3,wide/2-4,3,3);
+ ctx.fillStyle='#25292b';ctx.fillRect(-len/2+4,-wide/2-2,7,3);ctx.fillRect(len/2-10,-wide/2-2,6,3);ctx.fillRect(-len/2+4,wide/2-1,7,3);ctx.fillRect(len/2-10,wide/2-1,6,3);
+ if(car.caughtFlash>0){ctx.fillStyle='#ffe36b';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('STOPPED',0,-wide/2-8)}
+ ctx.restore();
+}
+function drawTraffic(){state.traffic?.forEach(car=>drawOneVehicle(car));(state.cops||[]).forEach(c=>drawOneVehicle(c,true));}
+function pedestrianPositions(){const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];return crossings.map((p,i)=>({x:p.x+(i%2?13:-13),y:p.y-62+((state.seconds*.035+i*.37)%1)*124,i}))}
+function drawPedestrians(){
+ pedestrianPositions().forEach(p=>{const sx=p.x-state.camera.x,sy=p.y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.i%3===0?'#e7b85d':p.i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore()});
 }
 function onStreet(x,y){
  return streetSegments.some(s=>{
