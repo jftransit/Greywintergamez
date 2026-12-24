@@ -1135,10 +1135,11 @@ function drawIsland(){
  ctx.strokeStyle='#e9d59a';ctx.lineWidth=7;pathIsland(WORLD.cx,WORLD.cy,WORLD.rx-3,WORLD.ry-3);ctx.stroke();
  ctx.restore();
 }
-const roadXs=[400,700,1100,1600,2000],roadYs=[500,650,900,1200,1450];
+const roadXs=[500,800,1200,1700,1900],roadYs=[500,650,950,1250];
+const roadInset=150,roadRx=WORLD.rx-roadInset,roadRy=WORLD.ry-roadInset;
 const streetSegments=[
- ...roadYs.map(y=>({a:{x:roadXs[0],y},b:{x:roadXs[roadXs.length-1],y}})),
- ...roadXs.map(x=>({a:{x,y:roadYs[0]},b:{x,y:roadYs[roadYs.length-1]}}))
+ ...roadYs.map(y=>{const dy=(y-WORLD.cy)/roadRy,extent=roadRx*Math.sqrt(Math.max(0,1-dy*dy));return {a:{x:WORLD.cx-extent,y},b:{x:WORLD.cx+extent,y}}}),
+ ...roadXs.map(x=>{const dx=(x-WORLD.cx)/roadRx,extent=roadRy*Math.sqrt(Math.max(0,1-dx*dx));return {a:{x,y:WORLD.cy-extent},b:{x,y:WORLD.cy+extent}}})
 ];
 const roadNodes=roadYs.flatMap(y=>roadXs.map(x=>({x,y})));
 function roadNeighbors(n){const yi=roadYs.indexOf(n.y),xi=roadXs.indexOf(n.x),out=[];if(yi>0)out.push({x:n.x,y:roadYs[yi-1]});if(yi<roadYs.length-1)out.push({x:n.x,y:roadYs[yi+1]});if(xi>0)out.push({x:roadXs[xi-1],y:n.y});if(xi<roadXs.length-1)out.push({x:roadXs[xi+1],y:n.y});return out;}
@@ -1182,7 +1183,7 @@ function drawTraffic(){
  });
 }
 function drawPedestrians(){
- const crossings=[{x:700,y:650},{x:1100,y:650},{x:1600,y:650},{x:700,y:900},{x:1100,y:900},{x:1600,y:900},{x:700,y:1200},{x:1100,y:1200},{x:1600,y:1200}];
+ const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
  crossings.forEach((p,i)=>{const phase=(state.seconds*.22+i*.37)%1;const y=p.y-62+phase*124;const x=p.x+(i%2?13:-13);const sx=x-state.camera.x,sy=y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i%3===0?'#e7b85d':i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore();});
 }
 function onStreet(x,y){
@@ -1194,24 +1195,26 @@ function onStreet(x,y){
 }
 function drawRoadNetwork(){
  ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
+ const strokeLayer=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';streetSegments.forEach(seg=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke()})};
+ // Paint every road at each layer before adding lane markings, so junctions blend seamlessly.
+ strokeLayer('#d1cfc2',104);
+ strokeLayer('#777d7b',78);
+ strokeLayer('#454d50',62);
+ ctx.lineCap='round';ctx.lineJoin='round';
  streetSegments.forEach(seg=>{
   const horizontal=Math.abs(seg.b.x-seg.a.x)>Math.abs(seg.b.y-seg.a.y);
-  ctx.lineCap='butt';ctx.lineJoin='round';
-  ctx.strokeStyle='#d1cfc2';ctx.lineWidth=104;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
-  ctx.strokeStyle='#777d7b';ctx.lineWidth=78;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
-  ctx.strokeStyle='#454d50';ctx.lineWidth=62;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
   ctx.strokeStyle='#697174';ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
   ctx.strokeStyle='#e8d98a';ctx.lineWidth=3;ctx.setLineDash([20,17]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#f2f0df';ctx.lineWidth=2;
   if(horizontal){[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y+off);ctx.lineTo(seg.b.x,seg.b.y+off);ctx.stroke()})}
   else{[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x+off,seg.a.y);ctx.lineTo(seg.b.x+off,seg.b.y);ctx.stroke()})}
  });
- const crossings=[{x:700,y:650},{x:1100,y:650},{x:1600,y:650},{x:700,y:900},{x:1100,y:900},{x:1600,y:900},{x:700,y:1200},{x:1100,y:1200},{x:1600,y:1200}];
+ const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
  crossings.forEach(p=>{
   ctx.fillStyle='#f4f2e8';for(let i=-4;i<=4;i++){ctx.fillRect(p.x-38+i*9,p.y-29,5,58)}
   ctx.fillStyle='#8c9290';ctx.fillRect(p.x-47,p.y-42,94,5);ctx.fillRect(p.x-47,p.y+37,94,5);
  });
- const lamps=[{x:650,y:600},{x:750,y:600},{x:1050,y:600},{x:1150,y:600},{x:1550,y:600},{x:1650,y:600},{x:650,y:850},{x:750,y:850},{x:1050,y:850},{x:1150,y:850},{x:1550,y:850},{x:1650,y:850},{x:650,y:1150},{x:750,y:1150},{x:1050,y:1150},{x:1150,y:1150},{x:1550,y:1150},{x:1650,y:1150}];
+ const lamps=[{x:750,y:600},{x:850,y:600},{x:1150,y:600},{x:1250,y:600},{x:1650,y:600},{x:1750,y:600},{x:750,y:900},{x:850,y:900},{x:1150,y:900},{x:1250,y:900},{x:1650,y:900},{x:1750,y:900},{x:750,y:1200},{x:850,y:1200},{x:1150,y:1200},{x:1250,y:1200},{x:1650,y:1200},{x:1750,y:1200}];
  const hour=state.seconds/60,night=hour<6||hour>18;
  lamps.forEach(p=>{
   ctx.fillStyle='#343b3d';ctx.fillRect(p.x-3,p.y-19,6,38);
