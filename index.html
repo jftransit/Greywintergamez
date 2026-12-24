@@ -1267,10 +1267,9 @@ function renderBuilds(){
  $('cityBuilds').innerHTML=types.map(t=>{
   const unlock=t.id==='house'?1:t.id==='farm'?1:t.id==='shop'?2:3;
   if(state.level<unlock)return '';
-  return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>
+  return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>$'+t.cost+'</small></button>';
  }).join('');
  document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{
-  if(b.disabled)return;
   state.selected=b.dataset.build;
   renderBuilds();
   note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an empty lot to preview placement.');
