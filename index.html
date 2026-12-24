@@ -1109,7 +1109,7 @@ const types=[
 ];
 let state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:'Welcome, Mayor! You have $1,000 and a small house. Explore your island.'};
 let keys={up:false,down:false,left:false,right:false},raf=0,lastFrame=0,drag=null,roadTool='off',roadStart=null,roadMenuOpen=false;
-window.addEventListener('city-builder-open',()=>{resize();if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}});
+window.addEventListener('city-builder-open',()=>{resize();try{render();updateHud()}catch(err){console.error('City Builder first-frame render failed:',err);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#1b6680';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText('Loading your city…',canvas.width/2,canvas.height/2)}if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}});
 const fixed=[
  {id:'cityhall',name:'City Hall',icon:'🏛️',x:1320,y:780,w:104,h:82,color:'#d8d0b5',permanent:true},
  {id:'police',name:'Police',icon:'🚓',x:900,y:790,w:94,h:66,color:'#8ba9c5',permanent:true},
