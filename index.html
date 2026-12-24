@@ -1392,18 +1392,35 @@ function renderBuilds(){
   buildCategories.forEach(cat=>{
    const b=document.createElement('button');b.type='button';b.className='build-choice';b.innerHTML='<b>'+cat.icon+'</b>'+cat.name;
    b.addEventListener('click',()=>{
-    if(cat.id==='roads'){roadMenuOpen=!roadMenuOpen;$('roadSubmenu').classList.toggle('open',roadMenuOpen);note(roadMenuOpen?'Choose Add Road or Remove Road below.':'Road menu closed.');return}
+    if(cat.id==='roads'){
+     roadMenuOpen=!roadMenuOpen;$('roadSubmenu').classList.toggle('open',roadMenuOpen);
+     note(roadMenuOpen?'Choose Add Road or Remove Road below.':'Road menu closed.');return;
+    }
     buildCategory=cat.id;renderBuilds();
    });
    list.appendChild(b);
   });
  }else{
-  const back=document.createElement('button');back.type='button';back.className='build-choice';back.innerHTML='<b>‹</b>BACK';
-  back.addEventListener('click',()=>{buildCategory=null;renderBuilds()});list.appendChild(back);
+  const back=document.createElement('button');back.type='button';back.className='build-choice';back.innerHTML='<b>‹</b> BACK';
+  back.addEventListener('click',()=>{buildCategory=null;renderBuilds();});
+  list.appendChild(back);
   (buildCatalog[buildCategory]||[]).forEach(item=>{
    const locked=state.level<item.unlock;
-   const b=document.createElement('button');b.type='button';b.className='build-choice'+(locked?' locked':'')+(state.selected===item.id?' active':'');
-   b.disabled=locked;b.innerHTML='<b>'+item.icon+'</b>'+item.name+'<small>'+(locked?'🔒 LOCKED':'
+   const b=document.createElement('button');b.type='button';
+   b.className='build-choice'+(locked?' locked':'')+(state.selected===item.id?' active':'');
+   b.disabled=locked;
+   b.innerHTML='<b>'+item.icon+'</b>'+item.name+'<small>'+(locked?'🔒 LOCKED':'$'+item.cost)+'</small>';
+   b.addEventListener('click',()=>{
+    if(locked)return;
+    roadMenuOpen=false;$('roadSubmenu').classList.remove('open');roadTool='off';roadStart=null;
+    state.selected=item.id;renderBuilds();
+    note('Selected '+item.name+'. Tap an empty lot to preview placement.');
+   });
+   list.appendChild(b);
+  });
+ }
+ $('roadSubmenu').classList.toggle('open',roadMenuOpen);
+}
 function setMove(dir,on){keys[dir]=on}
 setTimeout(()=>{$('landHelp').classList.add('fade')},4000);
 $('cityChop').classList.remove('ready');
