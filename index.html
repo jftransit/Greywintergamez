@@ -1190,6 +1190,8 @@ function findAt(x,y){return state.trees.find(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+state.camera.x,y:e.clientY-r.top+state.camera.y}}
 canvas.addEventListener('pointerdown',e=>{
  const p=canvasPoint(e),tree=findAt(p.x,p.y);
+ const building=[...fixed,...state.buildings].find(b=>Math.abs(p.x-b.x)<(b.w||84)/2+8&&Math.abs(p.y-b.y)<(b.h||62)/2+10);
+ if(building){if(building.id==='tax'){$('taxPanel').classList.add('show');taxUpdate()}else note(building.name+' is a permanent city service and cannot be removed.');return}
  if(tree){state.selectedTree=tree;note('Tree selected. Tap CHOP TREE to clear it.');return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
  build(state.selected,p.x,p.y);
@@ -1219,4 +1221,3 @@ setupWorld();renderBuilds();resize();updateHud();note(state.note);
 })();
 </script></body></html>
 <!-- deploy-refresh-2026-12-23-02 -->
-</body></html>
