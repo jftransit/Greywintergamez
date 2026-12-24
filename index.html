@@ -1141,27 +1141,29 @@ const streetSegments=[
  ...roadXs.map(x=>({a:{x,y:roadYs[0]},b:{x,y:roadYs[roadYs.length-1]}}))
 ];
 const roadNodes=roadYs.flatMap(y=>roadXs.map(x=>({x,y})));
-function roadNeighbors(n){return roadNodes.filter(q=>Math.abs(q.x-n.x)+Math.abs(q.y-n.y)>0&&((q.x===n.x&&roadYs.includes(q.y)&&Math.abs(q.y-n.y)===roadYs.slice(1).reduce((m,v,i)=>Math.min(m,Math.abs(v-roadYs[i])),Infinity))||(q.y===n.y&&roadXs.includes(q.x)&&Math.abs(q.x-n.x)===roadXs.slice(1).reduce((m,v,i)=>Math.min(m,Math.abs(v-roadXs[i])),Infinity))));}
+function roadNeighbors(n){const yi=roadYs.indexOf(n.y),xi=roadXs.indexOf(n.x),out=[];if(yi>0)out.push({x:n.x,y:roadYs[yi-1]});if(yi<roadYs.length-1)out.push({x:n.x,y:roadYs[yi+1]});if(xi>0)out.push({x:roadXs[xi-1],y:n.y});if(xi<roadXs.length-1)out.push({x:roadXs[xi+1],y:n.y});return out;}
 function createTraffic(){
  state.traffic=[];
  for(let i=0;i<9;i++){
-  const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length];
+  const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length]||opts[0];
+  if(!to)continue;
   state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:58+(i%4)*12,color:['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42'][i%5]});
  }
 }
 function updateTraffic(dt){
  if(!state.traffic?.length)return;
  state.traffic.forEach(car=>{
-  let remaining=car.speed*dt;
-  while(remaining>0){
-   const len=Math.hypot(car.to.x-car.from.x,car.to.y-car.from.y);
+  if(!car.from||!car.to){const node=roadNodes[0],opts=roadNeighbors(node);if(!opts.length)return;car.from=node;car.to=opts[0];car.t=0;}
+  let remaining=car.speed*dt,guard=0;
+  while(remaining>0&&guard++<8){
+   const len=Math.hypot(car.to.x-car.from.x,car.to.y-car.from.y);if(!len)break;
    const left=(1-car.t)*len,step=Math.min(remaining,left);
    car.t+=step/len;remaining-=step;
    if(car.t>=.999){
     car.x=car.to.x;car.y=car.to.y;
     const opts=roadNeighbors(car.to),choices=opts.filter(n=>!(n.x===car.from.x&&n.y===car.from.y));
-    const next=(choices.length?choices:opts)[Math.floor(Math.random()*(choices.length?choices:opts).length)];
-    car.from=car.to;car.to=next;car.t=0;
+    const pool=choices.length?choices:opts;if(!pool.length)break;
+    const next=pool[Math.floor(Math.random()*pool.length)];car.from=car.to;car.to=next;car.t=0;
    }
   }
   car.x=car.from.x+(car.to.x-car.from.x)*car.t;car.y=car.from.y+(car.to.y-car.from.y)*car.t;
@@ -1178,6 +1180,10 @@ function drawTraffic(){
   ctx.fillStyle='#25292b';ctx.fillRect(-11,-9,6,3);ctx.fillRect(7,-9,6,3);ctx.fillRect(-11,6,6,3);ctx.fillRect(7,6,6,3);
   ctx.restore();
  });
+}
+function drawPedestrians(){
+ const crossings=[{x:700,y:650},{x:1100,y:650},{x:1600,y:650},{x:700,y:900},{x:1100,y:900},{x:1600,y:900},{x:700,y:1200},{x:1100,y:1200},{x:1600,y:1200}];
+ crossings.forEach((p,i)=>{const phase=(state.seconds*.22+i*.37)%1;const y=p.y-62+phase*124;const x=p.x+(i%2?13:-13);const sx=x-state.camera.x,sy=y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i%3===0?'#e7b85d':i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore();});
 }
 function onStreet(x,y){
  return streetSegments.some(s=>{
@@ -1257,7 +1263,7 @@ function drawUnlock(){
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
  ctx.save();ctx.translate(0,0);drawIsland();drawRoadNetwork();drawUnlock();
- drawTraffic();
+ drawTraffic();drawPedestrians();
  const depthItems=[
   ...state.trees.filter(t=>!t.cut).map(t=>({y:t.y+10,draw:()=>drawTree(t)})),
   ...fixed.map(b=>({y:b.y+(b.h||62)/2,draw:()=>drawBuilding(b)})),
@@ -1285,7 +1291,7 @@ function tick(ts){
  const nearby=state.buildings.filter(b=>Math.hypot(Math.max(Math.abs(b.x-state.player.x)-(b.w||76)/2,0),Math.max(Math.abs(b.y-state.player.y)-(b.h||58)/2,0))<=15).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.nearBuilding=nearby;$('cityCollect').classList.toggle('ready',!!nearby);if(nearby){const cd=nearby.type==='shop'&&state.level<30?2:1,ready=nearby.lastCollectedDay==null||state.day-nearby.lastCollectedDay>=cd;$('cityCollect').disabled=!ready;$('cityCollect').textContent=ready?'💰 COLLECT '+(nearby.type==='shop'?'STORE INCOME':'RENT + TAX'):'⏳ ALREADY COLLECTED'}else{$('cityCollect').disabled=false;$('cityCollect').textContent='💰 COLLECT RENT + TAX'}cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
 }
 function snapToFrontage(x,y,w=74,h=56){const opts=[];streetSegments.forEach(seg=>{const hor=Math.abs(seg.b.x-seg.a.x)>Math.abs(seg.b.y-seg.a.y);if(hor){const v=Math.max(Math.min(seg.a.x,seg.b.x)+w/2+18,Math.min(Math.max(seg.a.x,seg.b.x)-w/2-18,x));[-1,1].forEach(d=>opts.push({x:v,y:seg.a.y+d*(52+h/2+18)}))}else{const v=Math.max(Math.min(seg.a.y,seg.b.y)+h/2+18,Math.min(Math.max(seg.a.y,seg.b.y)-h/2-18,y));[-1,1].forEach(d=>opts.push({x:seg.a.x+d*(52+w/2+18),y:v}))}});return opts.filter(p=>island(p.x,p.y)&&freeLand(p.x,p.y)&&!onStreet(p.x,p.y)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null}
-function lotClear(p,w=74,h=56){if(!p||!island(p.x,p.y)||!freeLand(p.x,p.y))return false;const cs=[{x:p.x-w/2,y:p.y-h/2},{x:p.x+w/2,y:p.y-h/2},{x:p.x-w/2,y:p.y+h/2},{x:p.x+w/2,y:p.y+h/2}];if(cs.some(c=>!island(c.x,c.y)||!freeLand(c.x,c.y)||onStreet(c.x,c.y))||onStreet(p.x,p.y))return false;if([...fixed,...state.buildings].some(b=>Math.abs(p.x-b.x)<(w+(b.w||84))/2+10&&Math.abs(p.y-b.y)<(h+(b.h||62))/2+10))return false;if(state.trees.some(t=>!t.cut&&Math.hypot(Math.max(Math.abs(t.x-p.x)-w/2,0),Math.max(Math.abs(t.y-p.y)-h/2,0))<t.r+8))return false;return true}
+function lotClear(p,w=74,h=56){if(!p||!island(p.x,p.y)||!freeLand(p.x,p.y))return false;const cs=[{x:p.x-w/2-8,y:p.y-h/2-8},{x:p.x+w/2+8,y:p.y-h/2-8},{x:p.x-w/2-8,y:p.y+h/2+8},{x:p.x+w/2+8,y:p.y+h/2+8}];if(cs.some(c=>!island(c.x,c.y)||!freeLand(c.x,c.y)||onStreet(c.x,c.y))||onStreet(p.x,p.y))return false;if([...fixed,...state.buildings].some(b=>Math.abs(p.x-b.x)<(w+(b.w||84))/2+10&&Math.abs(p.y-b.y)<(h+(b.h||62))/2+10))return false;if(state.trees.some(t=>!t.cut&&Math.hypot(Math.max(Math.abs(t.x-p.x)-w/2,0),Math.max(Math.abs(t.y-p.y)-h/2,0))<t.r+8))return false;return true}
 function beginPlacement(type,x,y){const t=types.find(a=>a.id===type);if(!t)return;if(state.level<1){return}if(state.level===1&&state.buildings.filter(b=>b.type==='house').length>=2){note('Level 1 allows one additional small house. Reach Level 2 to unlock the Pet Store.');return}if(type==='shop'&&state.level<2){note('The Pet Store unlocks at Level 2.');return}if(['park','cafe','factory'].includes(type)&&state.level<3){note('This building unlocks at Level 3.');return}if(!freeLand(x,y)||!island(x,y)){note('Choose land inside your unlocked island.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}const lot=type==='house'?{x,y}:snapToFrontage(x,y);if(!lot||!lotClear(lot)){note(type==='house'?'That exact spot is blocked. Select a clear patch of land.':'No clear sidewalk lot there. Choose an open frontage.');return}state.pendingPlacement={...lot,w:74,h:56,type};$('cityConfirm').classList.add('ready');$('cityCancel').classList.add('ready');note('Green preview marks the lot. Confirm to build here.')}
 function confirmBuild(){const p=state.pendingPlacement;if(!p)return;const t=types.find(a=>a.id===p.type);if(!t)return;if(!lotClear(p)){state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('That lot is no longer clear. Choose another spot.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}state.money-=t.cost;state.buildings.push({id:'b'+Date.now(),type:t.id,name:t.id==='house'?'Small House':t.name,x:p.x,y:p.y,w:74,h:56,color:t.color,pop:t.pop,lastCollectedDay:null});state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note((t.id==='house'?'Small House':t.name)+' built at the selected location!')}
 function findAt(x,y){return state.trees.find(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+10)}
@@ -1308,35 +1314,6 @@ function renderBuilds(){
   return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>$'+t.cost+'</small></button>';
  }).join('');
  document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{
-  state.selected=b.dataset.build;
-  renderBuilds();
-  note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an empty lot to preview placement.');
- }));
-}
-function setMove(dir,on){keys[dir]=on}
-setTimeout(()=>{$('landHelp').classList.add('fade')},4000);
-$('cityChop').classList.remove('ready');
-document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
- const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setMove(d,true)});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setMove(d,false)));
-});
-window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
-window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
-$('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityCancel').onclick=()=>{state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('Building placement cancelled.')};
-function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
-function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
-$('cityTax').onclick=openTaxPanel;$('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taxPanel').classList.contains('show'))closeTaxPanel()});
-$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
-$('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);raf=0;lastFrame=0;Object.keys(keys).forEach(k=>keys[k]=false)};
-window.addEventListener('resize',resize);
-setupWorld();renderBuilds();resize();updateHud();note(state.note);
-})();
-</script></body></html>
-+t.cost+'</small></button>';
- }).join('');
- document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{
-  if(b.disabled)return;
   state.selected=b.dataset.build;
   renderBuilds();
   note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an empty lot to preview placement.');
