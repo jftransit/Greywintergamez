@@ -821,6 +821,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .build-choice b{display:block;font-size:21px;margin-bottom:2px}
 #cityGame .build-choice small{display:block;color:#d7e7d4;font-size:9px;margin-top:3px}
 #cityGame .build-choice.active{outline:2px solid #ffe18b;background:#6c7040}
+#cityGame #cityReportSpeeders{display:none}#cityGame #cityReportSpeeders.ready{display:block}
 #cityGame #cityCollect,#cityGame #cityConfirm,#cityGame #cityCancel{display:none}#cityGame #cityCollect.ready,#cityGame #cityConfirm.ready,#cityGame #cityCancel.ready{display:block}#cityGame .land-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;justify-content:space-between}
 #cityGame .land-action{flex:1;min-width:0;padding:9px 6px;border:1px solid #ffffff45;border-radius:9px;background:#367a50;color:white;font-size:10px;font-weight:1000}
 #cityGame .land-action.warn{background:#8a4a36}
@@ -877,7 +878,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
  <button type="button" class="build-reopen" id="buildReopen">＋ BUILD</button>
  <div class="land-actions">
   <button class="land-action" id="cityChop">🪓 CHOP TREE</button>
-  <button class="land-action" id="cityCollect">💰 COLLECT RENT + TAX</button>
+  <button class="land-action" id="cityCollect">💰 COLLECT RENT + TAX</button><button class="land-action" id="cityReportSpeeders" style="display:none">📞 REPORT SPEEDER</button>
   <button class="land-action warn" id="cityReset">↻ RESET</button>
  </div>
 </div>
@@ -1170,15 +1171,14 @@ function roadNeighbors(n){const out=[];streetSegments.forEach(seg=>{const horizo
 function createTraffic(){
  state.traffic=[];const colors=['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42','#4d8b69','#a879bd','#c5c8ca','#d87935','#6c8caa'];
  const styles=['sedan','sedan','taxi','van','pickup','sport','compact','sedan','taxi','van','pickup','sport','compact','sedan','van','taxi','compact','pickup','sport','sedan'];
- for(let i=0;i<20;i++){
+ for(let i=0;i<13;i++){
   const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length]||opts[0];if(!to)continue;
-  const speeder=i<5; // exactly 5 of 20 = 25%; next adjustment below enforces 23% over 100-car rotation
+  const speeder=i<3;
   state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:speeder?104+(i%3)*8:38+(i%4)*7,baseSpeed:38+(i%4)*7,speeder,stopped:false,caught:false,color:colors[i%colors.length],style:styles[i%styles.length],seed:i});
  }
- // Keep the displayed fleet at 20 vehicles and set 23% as the exact speeding share.
- state.traffic.forEach((car,i)=>{car.speeder=i<5;car.speed=car.speeder?104+(i%3)*8:car.baseSpeed});
+ // 3 of 13 vehicles speed: 23.1%, displayed as 23%.
  state.cops=[0,1].map((i)=>{const from=roadNodes[(i*11+5)%roadNodes.length],opts=roadNeighbors(from);return {x:from.x,y:from.y,from,to:opts[i%Math.max(1,opts.length)]||opts[0],t:0,speed:48,style:'police',color:'#f4f5f3',patrol:i,flash:i%2};}).filter(c=>c.to);
- state.payphones=[{x:650,y:702},{x:1200,y:1002},{x:1770,y:1198}];
+ state.payphones=[{x:650,y:702},{x:1200,y:1002},{x:1770,y:1198}];state.activePayphone=null;
 }
 function advanceRoadAgent(agent,dt,speed){
  if(!agent.from||!agent.to)return;
@@ -1222,6 +1222,9 @@ function drawTraffic(){state.traffic?.forEach(car=>drawOneVehicle(car));(state.c
 function pedestrianPositions(){const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];return crossings.map((p,i)=>({x:p.x+(i%2?13:-13),y:p.y-62+((state.seconds*.035+i*.37)%1)*124,i}))}
 function drawPedestrians(){
  pedestrianPositions().forEach(p=>{const sx=p.x-state.camera.x,sy=p.y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.i%3===0?'#e7b85d':p.i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore()});
+}
+function drawPayphones(){
+ (state.payphones||[]).forEach((p,i)=>{const x=p.x-state.camera.x,y=p.y-state.camera.y;ctx.save();ctx.translate(x,y);ctx.fillStyle='#26363a';ctx.fillRect(-7,4,14,4);ctx.fillStyle='#14734e';ctx.fillRect(-6,-17,12,21);ctx.fillStyle='#e8e8dc';ctx.fillRect(-4,-14,8,8);ctx.fillStyle='#1c2b2e';ctx.fillRect(-2,-12,4,4);ctx.strokeStyle='#d8c58a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-8,7,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffe89b';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.fillText('911',0,1);ctx.restore()});
 }
 function onStreet(x,y){
  return streetSegments.some(s=>{
@@ -1303,7 +1306,7 @@ function drawUnlock(){
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
  ctx.save();ctx.translate(0,0);drawIsland();drawRoadNetwork();drawUnlock();
- drawTraffic();drawPedestrians();
+ drawTraffic();drawPedestrians();drawPayphones();
  const depthItems=[
   ...state.trees.filter(t=>!t.cut).map(t=>({y:t.y+10,draw:()=>drawTree(t)})),
   ...fixed.map(b=>({y:b.y+(b.h||62)/2,draw:()=>drawBuilding(b)})),
@@ -1327,6 +1330,7 @@ function tick(ts){
  if($('taxPanel').classList.contains('show')){Object.keys(keys).forEach(k=>keys[k]=false)}else if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const step=170*dt;const blocked=(x,y)=>[...fixed,...state.buildings].some(b=>{const hw=(b.w||84)/2+15,hh=(b.h||62)/2+15;return Math.abs(x-b.x)<hw&&Math.abs(y-b.y)<hh})||state.trees.some(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+13);const nx=state.player.x+dx*step,ny=state.player.y+dy*step;if(island(nx,state.player.y)&&freeLand(nx,state.player.y)&&!blocked(nx,state.player.y))state.player.x=nx;if(island(state.player.x,ny)&&freeLand(state.player.x,ny)&&!blocked(state.player.x,ny))state.player.y=ny}
  updateTraffic(dt);
  state.seconds+=dt*1.5;if(state.seconds>=1440){state.seconds-=1440;state.day++;note('A new in-game day has begun. Walk to each building to collect.');}
+ const phone=(state.payphones||[]).find(p=>Math.hypot(p.x-state.player.x,p.y-state.player.y)<30)||null;state.activePayphone=phone;$('cityReportSpeeders').classList.toggle('ready',!!phone);$('cityReportSpeeders').disabled=!phone;
  const near=state.trees.filter(t=>!t.cut&&Math.hypot(t.x-state.player.x,t.y-state.player.y)<=t.r+16).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.selectedTree=near;$('cityChop').classList.toggle('ready',!!near);
  const nearby=state.buildings.filter(b=>Math.hypot(Math.max(Math.abs(b.x-state.player.x)-(b.w||76)/2,0),Math.max(Math.abs(b.y-state.player.y)-(b.h||58)/2,0))<=15).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.nearBuilding=nearby;$('cityCollect').classList.toggle('ready',!!nearby);if(nearby){const cd=nearby.type==='shop'&&state.level<30?2:1,ready=nearby.lastCollectedDay==null||state.day-nearby.lastCollectedDay>=cd;$('cityCollect').disabled=!ready;$('cityCollect').textContent=ready?'💰 COLLECT '+(nearby.type==='shop'?'STORE INCOME':'RENT + TAX'):'⏳ ALREADY COLLECTED'}else{$('cityCollect').disabled=false;$('cityCollect').textContent='💰 COLLECT RENT + TAX'}cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
 }
@@ -1378,7 +1382,7 @@ document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
 $('roadAdd').onclick=()=>{roadTool=roadTool==='add'?'off':'add';roadStart=null;$('roadAdd').classList.toggle('active',roadTool==='add');$('roadRemove').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='add'?'Tap a start point, then an endpoint to add a straight road.':'Road tool closed.')};$('roadRemove').onclick=()=>{roadTool=roadTool==='remove'?'off':'remove';roadStart=null;$('roadRemove').classList.toggle('active',roadTool==='remove');$('roadAdd').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='remove'?'Tap a road you added to remove it.':'Road tool closed.')};
-$('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityModeX').onclick=()=>{roadTool='off';roadStart=null;state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');$('cityGame').classList.remove('mode-active','space-selected');note('Closed.');};
+$('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityReportSpeeders').onclick=()=>{if(!state.activePayphone){note('Walk up to a payphone to report a speeder.');return}const r=canvas.getBoundingClientRect(),visible=c=>{const x=c.x-state.camera.x,y=c.y-state.camera.y;return x>=0&&x<=r.width&&y>=0&&y<=r.height};const target=(state.traffic||[]).filter(c=>c.speeder&&!c.caught&&visible(c)&&Math.hypot(c.x-state.player.x,c.y-state.player.y)<=260).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0];if(!target){note('No visible speeders within reporting range.');return}target.caught=true;target.speeder=false;target.speed=target.baseSpeed;target.stopped=true;target.caughtFlash=2;state.money+=65;state.levelCollected+=65;let ups=0;while(state.level<100&&state.levelCollected>=levelTarget()){state.levelCollected-=levelTarget();state.level++;ups++}note('Speeder reported! City reward: $65.'+(ups?' LEVEL UP!':''));updateHud()};$('cityModeX').onclick=()=>{roadTool='off';roadStart=null;state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');$('cityGame').classList.remove('mode-active','space-selected');note('Closed.');};
 function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
 function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
 $('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
