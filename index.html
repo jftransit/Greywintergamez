@@ -823,7 +823,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .tax-panel input{width:100%;accent-color:#e8d17b}
 #cityGame .tax-rate{font-size:25px;font-weight:1000;text-align:center;color:#ffe28c;margin:8px}
 #cityGame .tax-close{width:100%;margin-top:10px;padding:10px;border:0;border-radius:9px;background:#49875a;color:white;font-weight:900}
-#cityGame .land-help{position:absolute;right:10px;top:72px;z-index:4;max-width:140px;padding:7px 9px;border:1px solid #ffffff35;border-radius:9px;background:#102b36c9;color:#e8f2df;font-size:9px;line-height:1.35;text-align:right}
+#cityGame .land-help{position:absolute;right:10px;top:72px;z-index:4;max-width:140px;padding:7px 9px;border:1px solid #ffffff35;border-radius:9px;background:#102b36c9;color:#e8f2df;font-size:9px;line-height:1.35;text-align:right;transition:opacity .35s}.land-help.fade{opacity:0;pointer-events:none}#cityGame #cityChop{display:none}#cityGame #cityChop.ready{display:block}
 @media(max-width:420px){#cityGame .land-brand{font-size:9px;letter-spacing:.4px}#cityGame .land-stat{padding:4px 5px;font-size:9px}#cityGame .land-exit{padding:6px 7px;font-size:9px}#cityGame .land-dpad{bottom:166px;transform:scale(.88);transform-origin:bottom left}}
 </style>
 <canvas id="landCanvas" class="land-canvas" aria-label="Your island city. Walk around and tap land to build."></canvas>
@@ -835,7 +835,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
  <div class="land-stat"><small>MAYOR</small><span id="cityPeople">Guest</span></div>
  <button class="land-exit" id="cityExit">✕</button>
 </div>
-<div class="land-help">Walk anywhere on the island. Build only inside your unlocked land. Tap a tree, then CHOP.</div>
+<div class="land-help" id="landHelp">This is your free land. The darker land beyond the boundary is locked.</div>
 <div class="land-dpad" aria-label="Movement controls">
  <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="right">▶</button><button data-dir="down">▼</button>
 </div>
@@ -1083,15 +1083,16 @@ const fixed=[
  {id:'fire',name:'Fire Dept',icon:'🚒',x:1420,y:1020,w:98,h:68,color:'#c96c55',permanent:true},
  {id:'tax',name:'Tax Office',icon:'🏛️',x:1000,y:1030,w:88,h:64,color:'#d9c48d',permanent:true}
 ];
-function note(t){state.note=t;$('cityNote').textContent=t}
+let noteTimer=null;function note(t){state.note=t;$('cityNote').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{$('cityNote').textContent=''},3200)}
 function rnd(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function island(x,y){let dx=(x-WORLD.cx)/WORLD.rx,dy=(y-WORLD.cy)/WORLD.ry;return dx*dx+dy*dy<1}
+function freeLand(x,y){const dx=(x-1200)/570,dy=(y-1050)/470;return dx*dx+dy*dy<=1}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function setupWorld(){
  state.trees=[];
  for(let i=0;i<190;i++){
   const x=160+rnd(i+1)*2080,y=130+rnd(i+501)*1540;
-  if(!island(x,y)||onStreet(x,y))continue;
+  if(!island(x,y)||!freeLand(x,y)||onStreet(x,y))continue;
   if(fixed.some(b=>Math.hypot(x-b.x,y-b.y)<115))continue;
   if(Math.hypot(x-1200,y-1110)<115)continue;
   state.trees.push({x,y,r:13+rnd(i+900)*9,cut:false});
@@ -1198,8 +1199,12 @@ function drawPlayer(){
  ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('YOU',x,y+28);
 }
 function drawUnlock(){
- const x=1200-state.camera.x,y=900-state.camera.y;
- ctx.save();ctx.strokeStyle='#fff2b0aa';ctx.lineWidth=2;ctx.setLineDash([9,8]);ctx.beginPath();ctx.ellipse(x,y,unlockedRadius(),unlockedRadius()*.72,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+ ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
+ ctx.beginPath();pathIsland(WORLD.cx,WORLD.cy,WORLD.rx,WORLD.ry);
+ ctx.ellipse(1200,1050,570,470,0,0,Math.PI*2);
+ ctx.fillStyle='rgba(14,28,48,.38)';ctx.fill('evenodd');
+ ctx.strokeStyle='#fff2b0';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();ctx.ellipse(1200,1050,570,470,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.restore();
 }
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
@@ -1223,13 +1228,13 @@ function cameraFollow(){
 function tick(ts){
  if(!lastFrame)lastFrame=ts;const dt=Math.min(.04,(ts-lastFrame)/1000);lastFrame=ts;
  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
- if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const nx=state.player.x+dx*170*dt,ny=state.player.y+dy*170*dt;if(island(nx,ny)){state.player.x=nx;state.player.y=ny}}
+ if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const nx=state.player.x+dx*170*dt,ny=state.player.y+dy*170*dt;if(island(nx,ny)&&freeLand(nx,ny)){state.player.x=nx;state.player.y=ny}}
  state.seconds+=dt*2.2;if(state.seconds>=1440){state.seconds-=1440;const tax=totalDailyTax();state.money+=tax;note('A new day begins. Resident tax '+(tax>=0?'earned ':'cost ')+(tax>=0?'$':'-$')+Math.abs(tax)+'.');}
- cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
+ const near=state.trees.filter(t=>!t.cut&&Math.hypot(t.x-state.player.x,t.y-state.player.y)<=t.r+16).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.selectedTree=near;$('cityChop').classList.toggle('ready',!!near);cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
 }
 function build(type,x,y){
  const t=types.find(a=>a.id===type);if(!t)return;
- if(Math.hypot(x-1200,y-900)>unlockedRadius()){note('That land is still locked for building. You can still walk there!');return}
+ if(!freeLand(x,y)){note('That land is locked. Build inside your free land.');return}
  if(!island(x,y)){note('You can only build on the island.');return}
  if(onStreet(x,y)){note('Keep streets and sidewalks clear. Build on the grass nearby.');return}
  if(state.money<t.cost){note('Not enough cash for that building.');return}
@@ -1243,17 +1248,19 @@ canvas.addEventListener('pointerdown',e=>{
  const p=canvasPoint(e),tree=findAt(p.x,p.y);
  const building=[...fixed,...state.buildings].find(b=>Math.abs(p.x-b.x)<(b.w||84)/2+8&&Math.abs(p.y-b.y)<(b.h||62)/2+10);
  if(building){if(building.id==='tax'){$('taxPanel').classList.add('show');taxUpdate()}else note(building.name+' is a permanent city service and cannot be removed.');return}
- if(tree){state.selectedTree=tree;note('Tree selected. Tap CHOP TREE to clear it.');return}
+ if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
  build(state.selected,p.x,p.y);
 });
-function chop(){const t=state.selectedTree;if(!t||t.cut){note('Tap a tree on the land first.');return}if(Math.hypot(t.x-state.player.x,t.y-state.player.y)>190){note('Walk closer to the tree before chopping it.');return}t.cut=true;state.selectedTree=null;state.money+=15;note('Tree cleared. +$15 for the timber.')}
+function chop(){const t=state.selectedTree;if(!t||t.cut||Math.hypot(t.x-state.player.x,t.y-state.player.y)>t.r+16){note('You must be touching a tree to chop it.');return}t.cut=true;state.selectedTree=null;$('cityChop').classList.remove('ready');state.money+=15;note('Tree cleared. +$15 for the timber.')}
 function taxUpdate(){const v=Number($('taxSlider').value);state.tax=v;$('taxRateLabel').textContent=(v>0?'+':'')+v+'%';const daily=totalDailyTax();$('taxEffect').textContent=v===0?'At 0%, residents pay no city tax.':(v>0?'Estimated city income: ':'Estimated city subsidy: ')+(daily<0?'-$'+Math.abs(daily):'$'+daily)+' per in-game day.'}
 function renderBuilds(){
  $('cityBuilds').innerHTML=types.map(t=>'<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>$'+t.cost+'</small></button>').join('');
  document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.build;renderBuilds();note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an unlocked empty area to place it.');}));
 }
 function setMove(dir,on){keys[dir]=on}
+setTimeout(()=>{$('landHelp').classList.add('fade')},4000);
+$('cityChop').classList.remove('ready');
 document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
  const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setMove(d,true)});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setMove(d,false)));
