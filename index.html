@@ -1126,6 +1126,51 @@ function drawIsland(){
  ctx.strokeStyle='#e9d59a';ctx.lineWidth=7;pathIsland(WORLD.cx,WORLD.cy,WORLD.rx-3,WORLD.ry-3);ctx.stroke();
  ctx.restore();
 }
+const streetSegments=[
+ {a:{x:500,y:650},b:{x:1900,y:650}},
+ {a:{x:500,y:1450},b:{x:1900,y:1450}},
+ {a:{x:620,y:450},b:{x:620,y:1650}},
+ {a:{x:1780,y:450},b:{x:1780,y:1650}},
+ {a:{x:1200,y:480},b:{x:1200,y:650}},
+ {a:{x:1200,y:1450},b:{x:1200,y:1650}},
+ {a:{x:620,y:1050},b:{x:820,y:1050}},
+ {a:{x:1580,y:1050},b:{x:1780,y:1050}}
+];
+function onStreet(x,y){
+ return streetSegments.some(s=>{
+  const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y;
+  if(Math.abs(dx)>Math.abs(dy))return y>=s.a.y-54&&y<=s.a.y+54&&x>=Math.min(s.a.x,s.b.x)-54&&x<=Math.max(s.a.x,s.b.x)+54;
+  return x>=s.a.x-54&&x<=s.a.x+54&&y>=Math.min(s.a.y,s.b.y)-54&&y<=Math.max(s.a.y,s.b.y)+54;
+ });
+}
+function drawRoadNetwork(){
+ ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
+ streetSegments.forEach(seg=>{
+  const horizontal=Math.abs(seg.b.x-seg.a.x)>Math.abs(seg.b.y-seg.a.y);
+  ctx.lineCap='butt';ctx.lineJoin='round';
+  ctx.strokeStyle='#d1cfc2';ctx.lineWidth=104;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
+  ctx.strokeStyle='#777d7b';ctx.lineWidth=78;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
+  ctx.strokeStyle='#454d50';ctx.lineWidth=62;ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
+  ctx.strokeStyle='#697174';ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
+  ctx.strokeStyle='#e8d98a';ctx.lineWidth=3;ctx.setLineDash([20,17]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#f2f0df';ctx.lineWidth=2;
+  if(horizontal){[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y+off);ctx.lineTo(seg.b.x,seg.b.y+off);ctx.stroke()})}
+  else{[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x+off,seg.a.y);ctx.lineTo(seg.b.x+off,seg.b.y);ctx.stroke()})}
+ });
+ const crossings=[{x:620,y:650},{x:1780,y:650},{x:620,y:1450},{x:1780,y:1450},{x:1200,y:650},{x:1200,y:1450}];
+ crossings.forEach(p=>{
+  ctx.fillStyle='#f4f2e8';for(let i=-4;i<=4;i++){ctx.fillRect(p.x-38+i*9,p.y-29,5,58)}
+  ctx.fillStyle='#8c9290';ctx.fillRect(p.x-47,p.y-42,94,5);ctx.fillRect(p.x-47,p.y+37,94,5);
+ });
+ const lamps=[{x:560,y:600},{x:680,y:600},{x:1720,y:600},{x:1840,y:600},{x:560,y:1400},{x:680,y:1400},{x:1720,y:1400},{x:1840,y:1400},{x:1160,y:610},{x:1240,y:610},{x:1160,y:1490},{x:1240,y:1490}];
+ const hour=state.seconds/60,night=hour<6||hour>18;
+ lamps.forEach(p=>{
+  ctx.fillStyle='#343b3d';ctx.fillRect(p.x-3,p.y-19,6,38);
+  ctx.fillStyle=night?'#ffe6a1':'#d6d6c6';ctx.beginPath();ctx.arc(p.x,p.y-22,7,0,Math.PI*2);ctx.fill();
+  if(night){ctx.fillStyle='#ffe6a122';ctx.beginPath();ctx.arc(p.x,p.y-22,23,0,Math.PI*2);ctx.fill()}
+ });
+ ctx.restore();
+}
 function drawTree(t){
  if(t.cut)return;const x=t.x-state.camera.x,y=t.y-state.camera.y;
  ctx.fillStyle='#254b37';ctx.beginPath();ctx.ellipse(x+3,y+13,t.r*.85,t.r*.4,0,0,Math.PI*2);ctx.fill();
@@ -1159,7 +1204,7 @@ function drawUnlock(){
 }
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
- ctx.save();ctx.translate(0,0);drawIsland();drawUnlock();
+ ctx.save();ctx.translate(0,0);drawIsland();drawRoadNetwork();drawUnlock();
  state.trees.forEach(drawTree);fixed.forEach(drawBuilding);state.buildings.forEach(drawBuilding);drawPlayer();
  const night=state.seconds/1440,light=Math.max(0,Math.min(1,(Math.cos((night-.5)*Math.PI*2)+.12)/1.12));
  if(light<.55){ctx.fillStyle='rgba(9,20,52,'+((.55-light)*.7)+')';ctx.fillRect(0,0,w,h)}
@@ -1181,6 +1226,7 @@ function build(type,x,y){
  const t=types.find(a=>a.id===type);if(!t)return;
  if(Math.hypot(x-1200,y-900)>unlockedRadius()){note('That land is still locked for building. You can still walk there!');return}
  if(!island(x,y)){note('You can only build on the island.');return}
+ if(onStreet(x,y)){note('Keep streets and sidewalks clear. Build on the grass nearby.');return}
  if(state.money<t.cost){note('Not enough cash for that building.');return}
  if([...fixed,...state.buildings].some(b=>Math.hypot(x-b.x,y-b.y)<75)||state.trees.some(tr=>!tr.cut&&Math.hypot(x-tr.x,y-tr.y)<28)){note('That spot is occupied. Chop nearby trees or choose another spot.');return}
  state.money-=t.cost;state.buildings.push({id:'b'+Date.now(),type:t.id,name:t.name,x,y,w:74,h:56,color:t.color,pop:t.pop});
