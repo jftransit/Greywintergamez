@@ -772,7 +772,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 
 </style></head>
 <body><div class="game">
-<header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900">🏡 CITY BUILDER</button></div></header>
+<header><a class="brand home-logo" href="./" aria-label="Greywinter Gamez home" title="Back to home / restart"><span class="brand-main">GREYWINTER</span><span>GAMEZ</span></a><div class="event">THE MAIN EVENT <button id="openCity" type="button" onclick="document.getElementById('cityGame').style.display='block';window.dispatchEvent(new Event('city-builder-open'))" style="margin-left:10px;border:1px solid #e5c36a;border-radius:16px;background:#387e49;color:#fff;padding:7px 12px;font-weight:900;position:relative;z-index:20;pointer-events:auto">🏡 CITY BUILDER</button></div></header>
 <div class="fighter-picker"><span>PLAY AS:</span><button class="pick-btn selected" data-fighter="mickey">🐭 MICKEY</button><button class="pick-btn" data-fighter="cena">💪 CENA</button><button class="start-btn" id="startMatch">▶ START MATCH</button></div>
 <button class="online-toggle" id="onlineToggle" type="button" aria-expanded="false">＋ 2-PLAYER ONLINE</button><div class="setup-panel online-panel" id="onlinePanel" hidden><label>YOU</label><select id="myFighter"><option value="mickey">Mickey Mouse</option><option value="cena">John Cena</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><label>VS</label><select id="opFighter"><option value="cena">John Cena</option><option value="mickey">Mickey Mouse</option><option value="batman">Batman</option><option value="spongebob">SpongeBob</option><option value="dora">Dora</option><option value="jimmy">Jimmy Neutron</option><option value="judge">Aaron Judge</option><option value="curry">Steph Curry</option><option value="charizard">Charizard</option><option value="ranger">Blue Power Ranger</option></select><button id="createRoom">CREATE ROOM</button><input id="roomCode" placeholder="Room code"><button id="joinRoom">JOIN</button><button id="copyInvite" disabled>COPY LINK</button><div class="online-status" id="onlineStatus">Choose your fighters or create an online room.</div></div><section class="scoreboard">
 <div class="fighter-info"><div class="fighter-name">🐭 MICKEY MOUSE</div><div class="bar"><div class="fill" id="mHealth"></div></div><div class="bar-label" id="mHealthText">HEALTH 100%</div></div>
@@ -1077,6 +1077,7 @@ const types=[
 ];
 let state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:'Welcome, Mayor! You have $1,000 and a small house. Explore your island.'};
 let keys={up:false,down:false,left:false,right:false},raf=0,lastFrame=0,drag=null;
+window.addEventListener('city-builder-open',()=>{resize();if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}});
 const fixed=[
  {id:'cityhall',name:'City Hall',icon:'🏛️',x:1200,y:900,w:104,h:82,color:'#d8d0b5',permanent:true},
  {id:'police',name:'Police',icon:'🚓',x:1000,y:820,w:94,h:66,color:'#8ba9c5',permanent:true},
@@ -1270,7 +1271,7 @@ $('cityTax').onclick=()=>{$('taxPanel').classList.add('show');taxUpdate()};
 $('taxSlider').oninput=taxUpdate;$('taxClose').onclick=()=>{$('taxPanel').classList.remove('show');note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.')};
 $('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);Object.keys(keys).forEach(k=>keys[k]=false)};
-$('openCity').onclick=()=>{$('cityGame').style.display='block';resize();if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}};
+$('openCity').onclick=null;
 window.addEventListener('resize',resize);
 setupWorld();renderBuilds();resize();updateHud();note(state.note);
 })();
