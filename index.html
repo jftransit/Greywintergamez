@@ -1311,12 +1311,15 @@ function handleRoadTap(p){if(roadTool==='remove'){let best=-1,bd=1e9;streetSegme
 function findAt(x,y){return state.trees.find(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+10)}
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+state.camera.x,y:e.clientY-r.top+state.camera.y}}
 canvas.addEventListener('pointerdown',e=>{
- const p=canvasPoint(e),tree=findAt(p.x,p.y);
+ const p=canvasPoint(e);
+ if(state.pendingPlacement){const slot=snapBuildingSlot(p.x,p.y);state.pendingPlacement.x=slot.x;state.pendingPlacement.y=slot.y;state.pendingPlacement.valid=lotClear(state.pendingPlacement);note(state.pendingPlacement.valid?'Preview moved to the selected building slot.':'That slot is blocked. Tap another spot.');return}
+ if(roadTool!=='off'){handleRoadTap(p);return}
+ const tree=findAt(p.x,p.y);
  const building=[...fixed,...state.buildings].find(b=>Math.abs(p.x-b.x)<(b.w||84)/2+8&&Math.abs(p.y-b.y)<(b.h||62)/2+10);
  if(building){if(building.id==='tax'){openTaxPanel()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
  if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
- if(roadTool!=='off'){handleRoadTap(p);return}if(state.pendingPlacement){const slot=snapBuildingSlot(p.x,p.y);state.pendingPlacement.x=slot.x;state.pendingPlacement.y=slot.y;state.pendingPlacement.valid=lotClear(state.pendingPlacement);note(state.pendingPlacement.valid?'Preview moved to the selected building slot.':'That slot is blocked. Tap another spot.');return}beginPlacement(state.selected,p.x,p.y);
+ beginPlacement(state.selected,p.x,p.y);
 });
 function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a house or store to collect.');return}const cd=b.type==='shop'&&state.level<30?2:1;if(b.lastCollectedDay!=null&&state.day-b.lastCollectedDay<cd){note('This building is not ready to collect yet.');return}const amount=b.type==='shop'?200:(state.level===1?150:175);b.lastCollectedDay=state.day;state.money+=amount;state.levelCollected+=amount;let ups=0;while(state.level<100&&state.levelCollected>=levelTarget()){state.levelCollected-=levelTarget();state.level++;ups++}renderBuilds();note('Collected $'+amount+' from '+b.name+'.'+(ups?' LEVEL UP! You reached Level '+state.level+'.':''));updateHud()}
 function chop(){const t=state.selectedTree;if(!t||t.cut||Math.hypot(t.x-state.player.x,t.y-state.player.y)>t.r+16){note('You must be touching a tree to chop it.');return}t.cut=true;state.selectedTree=null;$('cityChop').classList.remove('ready');state.money+=15;note('Tree cleared. +$15 for the timber.')}
@@ -1351,7 +1354,7 @@ const buildDock=document.querySelector('#cityGame .land-bottom');
 $('buildClose').onclick=()=>buildDock.classList.add('build-collapsed');
 $('buildReopen').onclick=()=>buildDock.classList.remove('build-collapsed');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taxPanel').classList.contains('show'))closeTaxPanel()});
-$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
+$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;for(let i=streetSegments.length-1;i>=0;i--)if(streetSegments[i].userRoad)streetSegments.splice(i,1);roadTool='off';roadStart=null;$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);raf=0;lastFrame=0;Object.keys(keys).forEach(k=>keys[k]=false)};
 window.addEventListener('resize',resize);
 setupWorld();renderBuilds();resize();updateHud();note(state.note);
