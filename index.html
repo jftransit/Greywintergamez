@@ -803,11 +803,11 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .build-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 4px;color:#d9edcf;font-size:9px;font-weight:1000;letter-spacing:1px}
 #cityGame .build-head button{width:27px;height:25px;border:1px solid #ffffff55;border-radius:7px;background:#8a4a36;color:#fff;font-size:15px;font-weight:1000}
 #cityGame .build-reopen{display:none;width:100%;padding:8px;border:1px solid #ffffff55;border-radius:9px;background:#315c4b;color:#fff;font-size:11px;font-weight:1000}
-#cityGame .land-bottom.build-collapsed .build-head,#cityGame .land-bottom.build-collapsed .build-list{display:none}
+#cityGame .land-bottom.build-collapsed .build-head,#cityGame .land-bottom.build-collapsed .build-list,#cityGame .land-bottom.build-collapsed .road-tools{display:none}
 #cityGame .land-bottom.build-collapsed .build-reopen{display:block;margin:0 0 7px}
 #cityGame .build-list{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
 #cityGame .build-list::-webkit-scrollbar{display:none}
-#cityGame .road-tools{display:flex;gap:6px;margin:0 0 7px}#cityGame .road-tools button{flex:1;padding:7px 4px;border:1px solid #ffffff50;border-radius:8px;background:#315c4b;color:#fff;font-size:9px;font-weight:1000}#cityGame .road-tools button.active{background:#b18a38;color:#171b16;border-color:#ffe18b}
+#cityGame .road-tools{display:none;gap:6px;margin:0 0 7px}#cityGame .land-bottom.space-selected .road-tools{display:flex}#cityGame .road-tools button{flex:1;padding:7px 4px;border:1px solid #ffffff50;border-radius:8px;background:#315c4b;color:#fff;font-size:9px;font-weight:1000}#cityGame .road-tools button.active{background:#b18a38;color:#171b16;border-color:#ffe18b}
 #cityGame .build-choice{flex:0 0 auto;min-width:82px;padding:7px 9px;border:1px solid #ffffff45;border-radius:10px;background:#315c4b;color:white;text-align:center;font-size:10px;font-weight:900}
 #cityGame .build-choice b{display:block;font-size:21px;margin-bottom:2px}
 #cityGame .build-choice small{display:block;color:#d7e7d4;font-size:9px;margin-top:3px}
@@ -1323,6 +1323,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(building){if(building.id==='tax'){openTaxPanel()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
  if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
+ buildDock.classList.add('space-selected');
  beginPlacement(state.selected,p.x,p.y);
 });
 function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a house or store to collect.');return}const cd=b.type==='shop'&&state.level<30?2:1;if(b.lastCollectedDay!=null&&state.day-b.lastCollectedDay<cd){note('This building is not ready to collect yet.');return}const amount=b.type==='shop'?200:(state.level===1?150:175);b.lastCollectedDay=state.day;state.money+=amount;state.levelCollected+=amount;let ups=0;while(state.level<100&&state.levelCollected>=levelTarget()){state.levelCollected-=levelTarget();state.level++;ups++}renderBuilds();note('Collected $'+amount+' from '+b.name+'.'+(ups?' LEVEL UP! You reached Level '+state.level+'.':''));updateHud()}
