@@ -807,7 +807,15 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .land-bottom.build-collapsed .build-reopen{display:block;margin:0 0 7px}
 #cityGame .build-list{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
 #cityGame .build-list::-webkit-scrollbar{display:none}
-#cityGame .road-tools{display:none;gap:6px;margin:0 0 7px}#cityGame .land-bottom.space-selected .road-tools{display:flex}#cityGame .road-tools button{flex:1;padding:7px 4px;border:1px solid #ffffff50;border-radius:8px;background:#315c4b;color:#fff;font-size:9px;font-weight:1000}#cityGame .road-tools button.active{background:#b18a38;color:#171b16;border-color:#ffe18b}
+#cityGame .road-tools{display:none!important}
+#cityGame .city-context{display:none;position:absolute;z-index:25;left:50%;top:12px;transform:translateX(-50%);width:min(310px,calc(100% - 72px));padding:8px;border:1px solid #ffffff70;border-radius:12px;background:#102d2bf2;box-shadow:0 8px 24px #0009;gap:6px}
+#cityGame.space-selected .city-context{display:flex}
+#cityGame .city-context button{flex:1;padding:9px 5px;border:1px solid #ffffff55;border-radius:8px;background:#315c4b;color:#fff;font-size:10px;font-weight:1000}
+#cityGame .city-context button.active{background:#b18a38;color:#171b16;border-color:#ffe18b}
+#cityGame .city-mode-x{display:none;position:absolute;z-index:28;right:12px;top:12px;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#8a302b;color:white;font-size:22px;font-weight:1000;box-shadow:0 4px 12px #0009}
+#cityGame.mode-active .city-mode-x{display:block}
+#cityGame #cityConfirm{display:none!important}
+#cityGame #cityCancel{display:none!important}
 #cityGame .build-choice{flex:0 0 auto;min-width:82px;padding:7px 9px;border:1px solid #ffffff45;border-radius:10px;background:#315c4b;color:white;text-align:center;font-size:10px;font-weight:900}
 #cityGame .build-choice b{display:block;font-size:21px;margin-bottom:2px}
 #cityGame .build-choice small{display:block;color:#d7e7d4;font-size:9px;margin-top:3px}
@@ -855,11 +863,16 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
  <p id="taxEffect">At 0%, residents pay no city tax.</p>
  <button class="tax-close" id="taxClose">SAVE TAX RATE</button>
 </div>
+<div class="city-context" id="cityContext">
+ <button type="button" id="roadAdd">＋ ADD ROAD</button>
+ <button type="button" id="roadRemove">− REMOVE ROAD</button>
+ <button type="button" id="cityConfirm">✓ BUILD</button>
+</div>
+<button type="button" class="city-mode-x" id="cityModeX" aria-label="Close current action">✕</button>
 <div class="land-bottom">
  <div class="land-note" id="cityNote">Welcome, Mayor! You have $1,000 and a small house. Explore your island.</div>
  <div class="build-head"><span>BUILD MENU</span><button type="button" id="buildClose" aria-label="Close build menu">✕</button></div>
  <div class="build-list" id="cityBuilds"></div>
- <div class="road-tools"><button type="button" id="roadAdd">＋ ADD ROAD</button><button type="button" id="roadRemove">− REMOVE ROAD</button><button type="button" id="roadDone">DONE</button></div>
  <button type="button" class="build-reopen" id="buildReopen">＋ BUILD</button>
  <div class="land-actions">
   <button class="land-action" id="cityChop">🪓 CHOP TREE</button>
@@ -1158,7 +1171,7 @@ function createTraffic(){
  for(let i=0;i<9;i++){
   const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length]||opts[0];
   if(!to)continue;
-  state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:58+(i%4)*12,color:['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42'][i%5]});
+  state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:38+(i%4)*7,color:['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42'][i%5]});
  }
 }
 function updateTraffic(dt){
@@ -1194,7 +1207,7 @@ function drawTraffic(){
 }
 function drawPedestrians(){
  const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
- crossings.forEach((p,i)=>{const phase=(state.seconds*.22+i*.37)%1;const y=p.y-62+phase*124;const x=p.x+(i%2?13:-13);const sx=x-state.camera.x,sy=y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i%3===0?'#e7b85d':i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore();});
+ crossings.forEach((p,i)=>{const phase=(state.seconds*.035+i*.37)%1;const y=p.y-62+phase*124;const x=p.x+(i%2?13:-13);const sx=x-state.camera.x,sy=y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i%3===0?'#e7b85d':i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore();});
 }
 function onStreet(x,y){
  return streetSegments.some(s=>{
@@ -1306,8 +1319,8 @@ function tick(ts){
 function snapToFrontage(x,y,w=74,h=56){const opts=[];streetSegments.forEach(seg=>{const hor=Math.abs(seg.b.x-seg.a.x)>Math.abs(seg.b.y-seg.a.y);if(hor){const v=Math.max(Math.min(seg.a.x,seg.b.x)+w/2+18,Math.min(Math.max(seg.a.x,seg.b.x)-w/2-18,x));[-1,1].forEach(d=>opts.push({x:v,y:seg.a.y+d*(52+h/2+18)}))}else{const v=Math.max(Math.min(seg.a.y,seg.b.y)+h/2+18,Math.min(Math.max(seg.a.y,seg.b.y)-h/2-18,y));[-1,1].forEach(d=>opts.push({x:seg.a.x+d*(52+w/2+18),y:v}))}});return opts.filter(p=>island(p.x,p.y)&&freeLand(p.x,p.y)&&!onStreet(p.x,p.y)&&lotClear(p)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null}
 function snapBuildingSlot(x,y){return {x:400+Math.round((x-400)/74)*74,y:300+Math.round((y-300)/56)*56}}
 function lotClear(p,w=74,h=56){if(!p||!island(p.x,p.y)||!freeLand(p.x,p.y))return false;const cs=[{x:p.x-w/2-2,y:p.y-h/2-2},{x:p.x+w/2+2,y:p.y-h/2-2},{x:p.x-w/2-2,y:p.y+h/2+2},{x:p.x+w/2+2,y:p.y+h/2+2}];if(cs.some(c=>!island(c.x,c.y)||!freeLand(c.x,c.y)||onStreet(c.x,c.y))||onStreet(p.x,p.y))return false;if([...fixed,...state.buildings].some(b=>Math.abs(p.x-b.x)<(w+(b.w||84))/2&&Math.abs(p.y-b.y)<(h+(b.h||62))/2))return false;if(state.trees.some(t=>!t.cut&&Math.hypot(Math.max(Math.abs(t.x-p.x)-w/2,0),Math.max(Math.abs(t.y-p.y)-h/2,0))<t.r+5))return false;return true}
-function beginPlacement(type,x,y){const t=types.find(a=>a.id===type);if(!t)return;if(state.level<1){return}if(state.level===1&&state.buildings.filter(b=>b.type==='house').length>=2){note('Level 1 allows one additional small house. Reach Level 2 to unlock the Pet Store.');return}if(type==='shop'&&state.level<2){note('The Pet Store unlocks at Level 2.');return}if(['park','cafe','factory'].includes(type)&&state.level<3){note('This building unlocks at Level 3.');return}if(!freeLand(x,y)||!island(x,y)){note('Choose land inside your unlocked island.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}const lot=snapBuildingSlot(x,y);if(!lotClear(lot)){note('That building slot is blocked. Tap a clear green-free space.');return}state.pendingPlacement={...lot,w:74,h:56,type};$('cityConfirm').classList.add('ready');$('cityCancel').classList.add('ready');note('Green preview marks the lot. Confirm to build here.')}
-function confirmBuild(){const p=state.pendingPlacement;if(!p)return;const t=types.find(a=>a.id===p.type);if(!t)return;if(!lotClear(p)){state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('That lot is no longer clear. Choose another spot.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}state.money-=t.cost;state.buildings.push({id:'b'+Date.now(),type:t.id,name:t.id==='house'?'Small House':t.name,x:p.x,y:p.y,w:74,h:56,color:t.color,pop:t.pop,lastCollectedDay:null});state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note((t.id==='house'?'Small House':t.name)+' built at the selected location!')}
+function beginPlacement(type,x,y){const t=types.find(a=>a.id===type);if(!t)return;if(state.level<1){return}if(state.level===1&&state.buildings.filter(b=>b.type==='house').length>=2){note('Level 1 allows one additional small house. Reach Level 2 to unlock the Pet Store.');return}if(type==='shop'&&state.level<2){note('The Pet Store unlocks at Level 2.');return}if(['park','cafe','factory'].includes(type)&&state.level<3){note('This building unlocks at Level 3.');return}if(!freeLand(x,y)||!island(x,y)){note('Choose land inside your unlocked island.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}const lot=snapBuildingSlot(x,y);if(!lotClear(lot)){note('That building slot is blocked. Tap a clear green-free space.');return}state.pendingPlacement={...lot,w:74,h:56,type};$('cityConfirm').classList.add('ready');$('cityGame').classList.add('mode-active');note('Green preview marks the lot. Tap BUILD or ✕.')}
+function confirmBuild(){const p=state.pendingPlacement;if(!p)return;const t=types.find(a=>a.id===p.type);if(!t)return;if(!lotClear(p)){state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityGame').classList.remove('mode-active');note('That lot is no longer clear. Choose another spot.');return}if(state.money<t.cost){note('Not enough cash for that building.');return}state.money-=t.cost;state.buildings.push({id:'b'+Date.now(),type:t.id,name:t.id==='house'?'Small House':t.name,x:p.x,y:p.y,w:74,h:56,color:t.color,pop:t.pop,lastCollectedDay:null});state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityGame').classList.remove('mode-active');$('cityGame').classList.remove('space-selected');note((t.id==='house'?'Small House':t.name)+' built at the selected location!')}
 function nearestRoadPoint(p){let best=null,bd=1e9;streetSegments.forEach(seg=>{const dx=seg.b.x-seg.a.x,dy=seg.b.y-seg.a.y,t=Math.max(0,Math.min(1,((p.x-seg.a.x)*dx+(p.y-seg.a.y)*dy)/(dx*dx+dy*dy))),q={x:seg.a.x+t*dx,y:seg.a.y+t*dy},d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;best=q}});return best}
 function pointNearRoad(p){const q=nearestRoadPoint(p);return !!q&&Math.hypot(p.x-q.x,p.y-q.y)<62}
 function roadSegmentClear(a,b){const horizontal=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y),lo=Math.min(horizontal?a.x:a.y,horizontal?b.x:b.y),hi=Math.max(horizontal?a.x:a.y,horizontal?b.x:b.y),mid=horizontal?(a.y+b.y)/2:(a.x+b.x)/2;if(!pointNearRoad(a))return false;for(let v=lo;v<=hi;v+=24){const x=horizontal?v:mid,y=horizontal?mid:v;if(!island(x,y)||!island(x+(horizontal?0:52),y+(horizontal?52:0))||!island(x-(horizontal?0:52),y-(horizontal?52:0))||!freeLand(x,y))return false;if([...fixed,...state.buildings].some(o=>Math.abs(x-o.x)<(o.w||84)/2+54&&Math.abs(y-o.y)<(o.h||62)/2+54))return false;if(state.trees.some(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+54))return false}return true}
@@ -1323,7 +1336,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(building){if(building.id==='tax'){openTaxPanel()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
  if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
- buildDock.classList.add('space-selected');
+ $('cityGame').classList.add('space-selected');
  beginPlacement(state.selected,p.x,p.y);
 });
 function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a house or store to collect.');return}const cd=b.type==='shop'&&state.level<30?2:1;if(b.lastCollectedDay!=null&&state.day-b.lastCollectedDay<cd){note('This building is not ready to collect yet.');return}const amount=b.type==='shop'?200:(state.level===1?150:175);b.lastCollectedDay=state.day;state.money+=amount;state.levelCollected+=amount;let ups=0;while(state.level<100&&state.levelCollected>=levelTarget()){state.levelCollected-=levelTarget();state.level++;ups++}renderBuilds();note('Collected $'+amount+' from '+b.name+'.'+(ups?' LEVEL UP! You reached Level '+state.level+'.':''));updateHud()}
@@ -1350,8 +1363,8 @@ document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
 });
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
-$('roadAdd').onclick=()=>{roadTool=roadTool==='add'?'off':'add';roadStart=null;$('roadAdd').classList.toggle('active',roadTool==='add');$('roadRemove').classList.remove('active');note(roadTool==='add'?'Tap a start point, then an endpoint to add a straight road.':'Road tool closed.')};$('roadRemove').onclick=()=>{roadTool=roadTool==='remove'?'off':'remove';roadStart=null;$('roadRemove').classList.toggle('active',roadTool==='remove');$('roadAdd').classList.remove('active');note(roadTool==='remove'?'Tap a road you added to remove it.':'Road tool closed.')};$('roadDone').onclick=()=>{roadTool='off';roadStart=null;$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');note('Road editing finished.')};
-$('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityCancel').onclick=()=>{state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('Building placement cancelled.')};
+$('roadAdd').onclick=()=>{roadTool=roadTool==='add'?'off':'add';roadStart=null;$('roadGameDummy');$('roadAdd').classList.toggle('active',roadTool==='add');$('roadRemove').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='add'?'Tap a start point, then an endpoint to add a straight road.':'Road tool closed.')};$('roadRemove').onclick=()=>{roadTool=roadTool==='remove'?'off':'remove';roadStart=null;$('roadRemove').classList.toggle('active',roadTool==='remove');$('roadAdd').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='remove'?'Tap a road you added to remove it.':'Road tool closed.')};
+$('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityModeX').onclick=()=>{roadTool='off';roadStart=null;state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');$('cityGame').classList.remove('mode-active','space-selected');note('Closed.');};
 function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
 function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
 $('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
@@ -1359,7 +1372,7 @@ const buildDock=document.querySelector('#cityGame .land-bottom');
 $('buildClose').onclick=()=>buildDock.classList.add('build-collapsed');
 $('buildReopen').onclick=()=>buildDock.classList.remove('build-collapsed');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taxPanel').classList.contains('show'))closeTaxPanel()});
-$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;for(let i=streetSegments.length-1;i>=0;i--)if(streetSegments[i].userRoad)streetSegments.splice(i,1);rebuildRoadNodes();roadTool='off';roadStart=null;$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
+$('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;for(let i=streetSegments.length-1;i>=0;i--)if(streetSegments[i].userRoad)streetSegments.splice(i,1);rebuildRoadNodes();roadTool='off';roadStart=null;$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');$('cityGame').classList.remove('mode-active','space-selected');state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);raf=0;lastFrame=0;Object.keys(keys).forEach(k=>keys[k]=false)};
 window.addEventListener('resize',resize);
 setupWorld();renderBuilds();resize();updateHud();note(state.note);
