@@ -1108,7 +1108,9 @@ function resize(){const dpr=Math.min(2,window.devicePixelRatio||1),r=canvas.getB
 function levelTarget(){return state.level===1?1000:state.level===2?5000:7000+(state.level-3)*3000}
 function updateHud(){
  $('cityMoney').textContent=Math.floor(state.money).toLocaleString();
- const target=levelTarget();$('cityProgressText').textContent='
+ const target=levelTarget();
+ $('cityProgressText').textContent='$'+Math.floor(state.levelCollected).toLocaleString()+' / $'+target.toLocaleString();
+ $('cityProgressFill').style.width=Math.min(100,state.levelCollected/target*100)+'%';
  $('cityLevel').textContent=state.level;
  const h=Math.floor(state.seconds/60)%24,m=Math.floor(state.seconds)%60;
  $('cityTime').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
