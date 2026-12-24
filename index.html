@@ -1408,13 +1408,12 @@ canvas.addEventListener('pointerdown',e=>{
  const p=canvasPoint(e);
   if(state.pendingPlacement){const slot=snapBuildingSlot(p.x,p.y);state.pendingPlacement.x=slot.x;state.pendingPlacement.y=slot.y;state.pendingPlacement.valid=lotClear(state.pendingPlacement);return}
   if(roadTool!=='off'){handleRoadTap(p);return}
+  if(state.selected&&state.selected!=='tax'){beginPlacement(state.selected,p.x,p.y);return}
  const tree=findAt(p.x,p.y);
  const building=[...fixed,...state.buildings].find(b=>Math.abs(p.x-b.x)<(b.w||84)/2+8&&Math.abs(p.y-b.y)<(b.h||62)/2+10);
  if(building){if(building.id==='tax'){openTaxPanel()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
  if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
- $('cityGame').classList.add('space-selected');
- beginPlacement(state.selected,p.x,p.y);
 });
 function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a house or store to collect.');return}const cd=b.type==='shop'&&state.level<30?2:1;if(b.lastCollectedDay!=null&&state.day-b.lastCollectedDay<cd){note('This building is not ready to collect yet.');return}const amount=b.type==='shop'?200:(b.type==='house'?(b.houseLevel===2?175:150):(state.level===1?150:175));b.lastCollectedDay=state.day;state.money+=amount;state.levelCollected+=amount;let ups=0;while(state.level<100&&state.levelCollected>=levelTarget()){state.levelCollected-=levelTarget();state.level++;ups++}renderBuilds();note('Collected $'+amount+' from '+b.name+'.'+(ups?' LEVEL UP! You reached Level '+state.level+'.':''));updateHud()}
 function chop(){const t=state.selectedTree;if(!t||t.cut||Math.hypot(t.x-state.player.x,t.y-state.player.y)>t.r+16){note('You must be touching a tree to chop it.');return}t.cut=true;state.selectedTree=null;$('cityChop').classList.remove('ready');state.money+=15;note('Tree cleared. +$15 for the timber.')}
@@ -1465,7 +1464,7 @@ function renderBuilds(){
     if(locked)return;
     roadMenuOpen=false;$('roadSubmenu').classList.remove('open');roadTool='off';roadStart=null;
     state.selected=item.id;renderBuilds();
-    note('Selected '+item.name+'. Tap the exact spot where you want to build.');
+    note('Selected '+item.name+'. Tap a clear spot on the land.');
    });
    list.appendChild(b);
   });
