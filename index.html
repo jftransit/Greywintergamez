@@ -1196,22 +1196,33 @@ function advanceRoadAgent(agent,dt,speed){
 }
 function updateTraffic(dt){
  if(!state.traffic?.length)return;
- const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
+ const pedestrians=pedestrianPositions();
+ const moveAgent=(agent)=>{
+  const nearest=pedestrians.reduce((best,p)=>Math.min(best,Math.hypot(agent.x-p.x,agent.y-p.y)),Infinity);
+  // Brake progressively as a pedestrian enters the crossing; stop just short of them.
+  const factor=nearest<30?0:nearest<105?(nearest-30)/75:1;
+  const desired=agent.speed*factor;
+  agent.currentSpeed=Number.isFinite(agent.currentSpeed)?agent.currentSpeed:agent.speed;
+  const rate=desired<agent.currentSpeed?190:95;
+  agent.currentSpeed+=Math.sign(desired-agent.currentSpeed)*Math.min(Math.abs(desired-agent.currentSpeed),rate*dt);
+  agent.stopped=agent.currentSpeed<2;
+  if(agent.caughtFlash>0)agent.caughtFlash=Math.max(0,agent.caughtFlash-dt);
+  if(agent.currentSpeed>0.5)advanceRoadAgent(agent,dt,agent.currentSpeed);
+  const targetAngle=Math.atan2(agent.to.y-agent.from.y,agent.to.x-agent.from.x);
+  if(!Number.isFinite(agent.renderAngle))agent.renderAngle=targetAngle;
+  let delta=((targetAngle-agent.renderAngle+Math.PI*3)%(Math.PI*2))-Math.PI;
+  agent.renderAngle+=delta*Math.min(1,dt*7);
+ };
  state.traffic.forEach(car=>{
-  const pedestrians=crossings.map((p,i)=>({x:p.x+(i%2?13:-13),y:p.y-62+((state.seconds*.035+i*.37)%1)*124}));
-  const pedestrianInPath=pedestrians.some(p=>Math.hypot(car.x-p.x,car.y-p.y)<62);
-  car.stopped=pedestrianInPath;
-  if(car.stopped)return;
   if(car.speeder&&!car.caught&&state.cops?.some(c=>Math.hypot(c.x-car.x,c.y-car.y)<86)){
-   car.caught=true;car.speeder=false;car.speed=car.baseSpeed;car.stopped=true;car.caughtFlash=2;return;
+   car.caught=true;car.speeder=false;car.speed=car.baseSpeed;car.caughtFlash=2;
   }
-  if(car.caughtFlash>0)car.caughtFlash=Math.max(0,car.caughtFlash-dt);
-  advanceRoadAgent(car,dt,car.speed);
+  moveAgent(car);
  });
- (state.cops||[]).forEach(c=>{const nearPed=pedestrianPositions().some(p=>Math.hypot(c.x-p.x,c.y-p.y)<62);if(!nearPed)advanceRoadAgent(c,dt,c.speed)});
+ (state.cops||[]).forEach(moveAgent);
 }
 function drawOneVehicle(car,police=false){
- const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
+ const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Number.isFinite(car.renderAngle)?car.renderAngle:Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
  const len=car.style==='van'?39:car.style==='pickup'?38:car.style==='sport'?34:30,wide=car.style==='van'?18:car.style==='compact'?13:15;
  ctx.fillStyle='#20282b88';ctx.fillRect(-len/2-1,-wide/2+2,len+3,wide);
