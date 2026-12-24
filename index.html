@@ -1258,7 +1258,17 @@ function collectNearby(){const b=state.nearBuilding;if(!b){note('Walk up to a ho
 function chop(){const t=state.selectedTree;if(!t||t.cut||Math.hypot(t.x-state.player.x,t.y-state.player.y)>t.r+16){note('You must be touching a tree to chop it.');return}t.cut=true;state.selectedTree=null;$('cityChop').classList.remove('ready');state.money+=15;note('Tree cleared. +$15 for the timber.')}
 function taxUpdate(){const v=Number($('taxSlider').value);state.tax=v;$('taxRateLabel').textContent=(v>0?'+':'')+v+'%';const daily=totalDailyTax();$('taxEffect').textContent=v===0?'At 0%, residents pay no city tax.':(v>0?'Estimated city income: ':'Estimated city subsidy: ')+(daily<0?'-$'+Math.abs(daily):'$'+daily)+' per in-game day.'}
 function renderBuilds(){
- $('cityBuilds').innerHTML=types.map(t=>{const locked=(state.level===1&&t.id!=='house')||(t.id==='shop'&&state.level<2)||(['farm','park','cafe','factory'].includes(t.id)&&state.level<3);return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'"><b>'+t.icon+'</b>'+t.name+'<small>'+(locked?'🔒 Unlock later':'
+ $('cityBuilds').innerHTML=types.map(t=>{
+  const locked=(state.level===1&&t.id!=='house')||(t.id==='shop'&&state.level<2)||(['farm','park','cafe','factory'].includes(t.id)&&state.level<3);
+  return '<button class="build-choice '+(state.selected===t.id?'active':'')+'" data-build="'+t.id+'" '+(locked?'disabled':'')+'><b>'+t.icon+'</b>'+t.name+'<small>'+(locked?'🔒 Unlock later':'$'+t.cost)+'</small></button>';
+ }).join('');
+ document.querySelectorAll('#cityBuilds [data-build]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.disabled)return;
+  state.selected=b.dataset.build;
+  renderBuilds();
+  note('Selected '+types.find(t=>t.id===state.selected).name+'. Tap an empty lot to preview placement.');
+ }));
+}
 function setMove(dir,on){keys[dir]=on}
 setTimeout(()=>{$('landHelp').classList.add('fade')},4000);
 $('cityChop').classList.remove('ready');
