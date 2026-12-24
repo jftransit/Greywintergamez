@@ -795,6 +795,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
 #cityGame .city-wrap{max-width:900px;margin:auto;padding:12px 12px 36px}
 #cityGame .city-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#285b3b;color:#fff;border:3px solid #e6d49a;border-radius:16px;padding:12px;box-shadow:0 5px 0 #183d2a}
+#cityGame #citySaveStatus{font-size:10px;font-weight:900;letter-spacing:.5px;color:#c8f5ce;background:#17452b;border:1px solid #75c98b;border-radius:20px;padding:6px 9px;white-space:nowrap}
 #cityGame h1{font-size:20px;margin:0}#cityGame h2{font-size:17px;margin:0 0 9px}
 #cityGame button{font:inherit;font-weight:800;border:2px solid #fff8;border-radius:11px;padding:10px;background:#387e49;color:white;box-shadow:0 3px 0 #20512e;touch-action:manipulation}
 #cityGame button:disabled{opacity:.45}
@@ -1182,7 +1183,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 }
 </style>
 <div class="city-wrap">
-<header class="city-head"><h1>🏡 GREYWInter CITY</h1><button id="cityExit">✕ BACK TO WRESTLING</button></header>
+<header class="city-head"><h1>🏡 GREYWInter CITY</h1><span id="citySaveStatus" role="status" aria-live="polite">● SAVED ON THIS DEVICE</span><button id="cityExit">✕ BACK TO WRESTLING</button></header>
 <div class="city-stats"><div class="stat"><small>YOUR MONEY</small>🪙 <span id="cityMoney">250</span></div><div class="stat"><small>LEVEL</small><span id="cityLevel">1 / 100</span></div><div class="stat"><small>POPULATION</small>👨‍👩‍👧 <span id="cityPeople">2</span></div></div>
 <div class="city-panel"><h2 id="cityGoalTitle">LEVEL 1 — FIRST HOME</h2><div id="cityGoal">Build your first little neighborhood.</div><div class="city-progress"><i id="cityProgress"></i></div><div class="city-actions"><button id="cityCollect">💰 COLLECT INCOME</button><button id="cityNext" disabled>🏆 COMPLETE LEVEL</button></div><div id="cityNote" class="city-note">Welcome! Your tiny plot has one house. Start growing your town.</div></div>
 <div class="city-panel"><h2>🌳 YOUR LAND — TAP AN EMPTY TILE TO BUILD</h2><div id="cityGrid" class="city-grid"></div></div>
@@ -1411,7 +1412,7 @@ const goals=[
  {label:'Grow to 12 residents',people:12,cash:150},
  {label:'Build 2 farms and 2 houses',type:'farm',count:2,extra:{house:2},cash:200}
 ];
-let game={level:1,money:250,plots:Array(25).fill(null),selected:'house',income:0};
+let game={level:1,money:1000,plots:Array(25).fill(null),selected:'house',income:0};
 game.plots[12]='house';
 let noteTimer;
 function goalFor(){const base=goals[(game.level-1)%goals.length];const scale=Math.floor((game.level-1)/5);return {...base,count:base.count?base.count+Math.floor(scale/2):undefined,cash:(base.cash||0)+scale*60,people:base.people?base.people+scale*3:undefined}}
@@ -1420,7 +1421,14 @@ function people(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.pe
 function totalIncome(){return game.plots.reduce((n,x)=>n+(types.find(t=>t.id===x)?.income||0),0)}
 function unlocked(){const n=Math.min(25,9+Math.floor((game.level-1)/5)*2);return Array.from({length:25},(_,i)=>i).sort((a,b)=>{const dist=i=>Math.max(Math.abs(Math.floor(i/5)-2),Math.abs(i%5-2));return dist(a)-dist(b)||a-b}).slice(0,n)}
 function say(t){$('cityNote').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{$('cityNote').textContent='Tap an empty tile to place your selected building.'},4000)}
-function save(){try{localStorage.setItem('greywinter_city_save',JSON.stringify(game))}catch(e){}}
+function save(){
+ try{
+  localStorage.setItem('greywinter_city_save',JSON.stringify({...game,savedAt:Date.now(),saveVersion:2}));
+  const badge=$('citySaveStatus');if(badge){badge.textContent='● SAVED ON THIS DEVICE';badge.style.color='#c8f5ce'}
+ }catch(e){
+  const badge=$('citySaveStatus');if(badge){badge.textContent='⚠ SAVE UNAVAILABLE';badge.style.color='#ffd18a'}
+ }
+}
 function render(){
  $('cityMoney').textContent=game.money.toLocaleString();$('cityLevel').textContent=game.level+' / 100';$('cityPeople').textContent=people().toLocaleString();
  const g=goalFor();$('cityGoalTitle').textContent='LEVEL '+game.level+' — '+(game.level===1?'FIRST HOME':'GROW YOUR TOWN');
@@ -1437,11 +1445,15 @@ function render(){
 function build(i){if(!unlocked().includes(i)){say('You need to reach a higher level to unlock this land.');return}if(game.plots[i]){say('That spot is already occupied. Choose an empty tile.');return}const t=types.find(x=>x.id===game.selected);if(game.money<t.cost){say('Not enough coins! Collect income first.');return}game.money-=t.cost;game.plots[i]=t.id;say(t.name+' built! It will earn '+t.income+' coins when you collect.');render()}
 function collect(){const n=totalIncome();if(!n){say('Build something first to earn income.');return}game.money+=n;say('You collected '+n+' coins from your city!');render()}
 function next(){const g=goalFor();const done=(!g.type||count(g.type)>=g.count)&&(!g.extra||Object.keys(g.extra).every(k=>count(k)>=g.extra[k]))&&(!g.people||people()>=g.people)&&game.money>=g.cash;if(!done)return;if(game.level>=100){say('YOU DID IT! You built a city through all 100 levels!');$('cityNext').disabled=true;return}game.level++;game.money+=100+game.level*10;const open=Math.min(25,9+Math.floor(game.level/4)*2);say('Level complete! Level '+game.level+' unlocked. Bonus: '+(100+game.level*10)+' coins.');render()}
-function reset(){if(!confirm('Reset your city and start again at Level 1?'))return;game={level:1,money:250,plots:Array(25).fill(null),selected:'house',income:0};game.plots[12]='house';render();say('A fresh little town. Let’s build!')}
-function init(){try{const old=JSON.parse(localStorage.getItem('greywinter_city_save')||'null');if(old&&old.plots&&old.plots.length===25&&old.level>=1&&old.level<=100)game={...game,...old}}catch(e){}render()}
+function reset(){if(!confirm('Reset your city and start again at Level 1?'))return;game={level:1,money:1000,plots:Array(25).fill(null),selected:'house',income:0};game.plots[12]='house';render();say('A fresh little town. Let’s build!')}
+function init(){try{const old=JSON.parse(localStorage.getItem('greywinter_city_save')||'null');if(old&&old.plots&&old.plots.length===25&&old.level>=1&&old.level<=100)game={...game,...old}}catch(e){}
+ render();
+ const badge=$('citySaveStatus');if(badge)badge.textContent='● CITY LOADED';
+}
 $('openCity').onclick=()=>{$('cityGame').style.display='block';init()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none'};
 $('cityCollect').onclick=collect;$('cityNext').onclick=next;$('cityReset').onclick=reset;
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
 init();
 })();
 </script></body></html>
