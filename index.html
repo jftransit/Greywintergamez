@@ -816,7 +816,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .land-dpad [data-dir="left"]{left:0;top:40px}
 #cityGame .land-dpad [data-dir="right"]{right:0;top:40px}
 #cityGame .land-dpad [data-dir="down"]{left:40px;bottom:0}
-#cityGame .tax-panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 30px));padding:16px;border:2px solid #e5d29b;border-radius:16px;background:#183d39f5;box-shadow:0 12px 35px #0009;display:none}
+#cityGame .tax-panel{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 30px));max-height:calc(100% - 28px);overflow-y:auto;padding:20px 16px 16px;border:2px solid #e5d29b;border-radius:16px;background:#183d39f5;box-shadow:0 12px 35px #0009;display:none;pointer-events:auto;touch-action:pan-y}#cityGame .tax-x{position:sticky;float:right;top:0;margin:-8px -5px 4px 8px;width:34px;height:34px;border:1px solid #ffffff66;border-radius:9px;background:#8a4a36;color:#fff;font-size:19px;font-weight:1000;z-index:2;touch-action:manipulation}
 #cityGame .tax-panel.show{display:block}
 #cityGame .tax-panel h2{font-size:17px;margin:0 0 8px}
 #cityGame .tax-panel p{font-size:12px;line-height:1.4;color:#d4e4d7}
@@ -841,6 +841,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
  <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="right">▶</button><button data-dir="down">▼</button>
 </div>
 <div class="tax-panel" id="taxPanel">
+ <button type="button" class="tax-x" id="taxX" aria-label="Close tax settings">✕</button>
  <h2>🏛 Resident Tax Office</h2>
  <p>Set the tax rate paid by residents each in-game day. Negative tax means the city gives residents a subsidy and loses money.</p>
  <div class="tax-rate" id="taxRateLabel">+0%</div>
@@ -1235,7 +1236,7 @@ function cameraFollow(){
 function tick(ts){
  if(!lastFrame)lastFrame=ts;const dt=Math.min(.04,(ts-lastFrame)/1000);lastFrame=ts;
  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
- if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const nx=state.player.x+dx*170*dt,ny=state.player.y+dy*170*dt;if(island(nx,ny)&&freeLand(nx,ny)){state.player.x=nx;state.player.y=ny}}
+ if($('taxPanel').classList.contains('show')){Object.keys(keys).forEach(k=>keys[k]=false)}else if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const step=170*dt;const blocked=(x,y)=>[...fixed,...state.buildings].some(b=>{const hw=(b.w||84)/2+15,hh=(b.h||62)/2+15;return Math.abs(x-b.x)<hw&&Math.abs(y-b.y)<hh});const nx=state.player.x+dx*step,ny=state.player.y+dy*step;if(island(nx,state.player.y)&&freeLand(nx,state.player.y)&&!blocked(nx,state.player.y))state.player.x=nx;if(island(state.player.x,ny)&&freeLand(state.player.x,ny)&&!blocked(state.player.x,ny))state.player.y=ny}
  state.seconds+=dt*1.5;if(state.seconds>=1440){state.seconds-=1440;state.day++;note('A new in-game day has begun. Walk to each building to collect.');}
  const near=state.trees.filter(t=>!t.cut&&Math.hypot(t.x-state.player.x,t.y-state.player.y)<=t.r+16).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.selectedTree=near;$('cityChop').classList.toggle('ready',!!near);
  const nearby=state.buildings.filter(b=>Math.hypot(Math.max(Math.abs(b.x-state.player.x)-(b.w||76)/2,0),Math.max(Math.abs(b.y-state.player.y)-(b.h||58)/2,0))<=15).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.nearBuilding=nearby;$('cityCollect').classList.toggle('ready',!!nearby);if(nearby){const cd=nearby.type==='shop'&&state.level<30?2:1,ready=nearby.lastCollectedDay==null||state.day-nearby.lastCollectedDay>=cd;$('cityCollect').disabled=!ready;$('cityCollect').textContent=ready?'💰 COLLECT '+(nearby.type==='shop'?'STORE INCOME':'RENT + TAX'):'⏳ ALREADY COLLECTED'}else{$('cityCollect').disabled=false;$('cityCollect').textContent='💰 COLLECT RENT + TAX'}cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
@@ -1249,7 +1250,7 @@ function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clien
 canvas.addEventListener('pointerdown',e=>{
  const p=canvasPoint(e),tree=findAt(p.x,p.y);
  const building=[...fixed,...state.buildings].find(b=>Math.abs(p.x-b.x)<(b.w||84)/2+8&&Math.abs(p.y-b.y)<(b.h||62)/2+10);
- if(building){if(building.id==='tax'){$('taxPanel').classList.add('show');taxUpdate()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
+ if(building){if(building.id==='tax'){openTaxPanel()}else if(building.permanent)note(building.name+' is a permanent city service. Walk to your buildings to collect.');else note('Walk up to '+building.name+' to collect its rent and tax.');return}
  if(tree){if(Math.hypot(tree.x-state.player.x,tree.y-state.player.y)<=tree.r+16){state.selectedTree=tree;note('You are touching the tree. You can chop it now.')}else{note('Walk right up to the tree to chop it.')}return}
  if(state.selected==='tax'){ $('taxPanel').classList.add('show');return}
  if(state.pendingPlacement){note('Confirm or cancel the green preview first.');return}beginPlacement(state.selected,p.x,p.y);
@@ -1279,8 +1280,10 @@ document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
 $('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityCancel').onclick=()=>{state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('cityCancel').classList.remove('ready');note('Building placement cancelled.')};
-$('cityTax').onclick=()=>{$('taxPanel').classList.add('show');taxUpdate()};
-$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=()=>{$('taxPanel').classList.remove('show');note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.')};
+function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
+function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
+$('cityTax').onclick=openTaxPanel;$('taxX').onclick=closeTaxPanel;$('taxSlider').oninput=taxUpdate;$('taxClose').onclick=closeTaxPanel;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taxPanel').classList.contains('show'))closeTaxPanel()});
 $('cityReset').onclick=()=>{if(!confirm('Reset your island city to Level 1 with $1,000?'))return;state={money:1000,tax:0,seconds:8*60,day:1,level:1,levelCollected:0,buildings:[],trees:[],selected:'house',pendingPlacement:null,nearBuilding:null,player:{x:1150,y:1120},camera:{x:0,y:0},lastDay:0,selectedTree:null,note:''};setupWorld();renderBuilds();note('Fresh island! Level 1, $1,000 and one small house.');updateHud()};
 $('cityExit').onclick=()=>{$('cityGame').style.display='none';cancelAnimationFrame(raf);raf=0;lastFrame=0;Object.keys(keys).forEach(k=>keys[k]=false)};
 window.addEventListener('resize',resize);
