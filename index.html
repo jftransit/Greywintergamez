@@ -1194,16 +1194,46 @@ function advanceRoadAgent(agent,dt,speed){
  while(remaining>0&&guard++<8){const len=Math.hypot(agent.to.x-agent.from.x,agent.to.y-agent.from.y);if(!len)break;const step=Math.min(remaining,(1-agent.t)*len);agent.t+=step/len;remaining-=step;if(agent.t>=.999){agent.x=agent.to.x;agent.y=agent.to.y;const opts=roadNeighbors(agent.to),choices=opts.filter(n=>!(n.x===agent.from.x&&n.y===agent.from.y)),pool=choices.length?choices:opts;if(!pool.length)break;const next=pool[Math.floor(Math.random()*pool.length)];agent.from=agent.to;agent.to=next;agent.t=0;}}
  agent.x=agent.from.x+(agent.to.x-agent.from.x)*agent.t;agent.y=agent.from.y+(agent.to.y-agent.from.y)*agent.t;
 }
+function trafficLightPhase(x,y){
+ const cycle=((state.seconds||0)%24+24)%24;
+ const horizontal=cycle<10;
+ const yellow=cycle>=9&&cycle<10||cycle>=21&&cycle<22;
+ return {horizontal:horizontal&&!yellow,vertical:!horizontal&&cycle>=10&&cycle<21, yellow};
+}
 function updateTraffic(dt){
  if(!state.traffic?.length)return;
- const pedestrians=pedestrianPositions();
+ const walkers=pedestrianPositions();
+ const agents=[...state.traffic,...(state.cops||[])];
  const moveAgent=(agent)=>{
-  const nearest=pedestrians.reduce((best,p)=>Math.min(best,Math.hypot(agent.x-p.x,agent.y-p.y)),Infinity);
-  // Brake progressively as a pedestrian enters the crossing; stop just short of them.
-  const factor=nearest<30?0:nearest<105?(nearest-30)/75:1;
-  const desired=agent.speed*factor;
+  let desired=agent.speed;
+  // Follow the vehicle ahead in the same lane; leave a safe gap and never overlap.
+  const dx=agent.to.x-agent.from.x,dy=agent.to.y-agent.from.y,mag=Math.hypot(dx,dy)||1,ux=dx/mag,uy=dy/mag;
+  let gap=Infinity;
+  agents.forEach(other=>{
+   if(other===agent)return;
+   const ox=other.x-agent.x,oy=other.y-agent.y,along=ox*ux+oy*uy,side=Math.abs(ox*uy-oy*ux);
+   const otherAngle=Math.atan2(other.to.y-other.from.y,other.to.x-other.from.x);
+   const angleDiff=Math.abs(Math.atan2(Math.sin(otherAngle-Math.atan2(dy,dx)),Math.cos(otherAngle-Math.atan2(dy,dx))));
+   if(along>0&&along<90&&side<23&&angleDiff<0.55)gap=Math.min(gap,along);
+  });
+  if(gap<52)desired=Math.min(desired,Math.max(0,(gap-28)*2.2));
+  // Stop at red or yellow signals before entering the junction.
+  const signalNodes=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
+  const horizontal=Math.abs(dx)>Math.abs(dy);
+  signalNodes.forEach(p=>{
+   const atNode=Math.hypot(agent.to.x-p.x,agent.to.y-p.y)<1;
+   if(!atNode)return;
+   const phase=trafficLightPhase(p.x,p.y);
+   const green=horizontal?phase.horizontal:phase.vertical;
+   const dist=Math.hypot(agent.x-p.x,agent.y-p.y);
+   if(!green&&dist<82)desired=Math.min(desired,Math.max(0,(dist-34)*1.8));
+  });
+  // Pedestrians have right of way; brake smoothly and stop before the crossing.
+  const nearest=walkers.reduce((best,p)=>Math.min(best,Math.hypot(agent.x-p.x,agent.y-p.y)),Infinity);
+  if(nearest<42)desired=0;
+  else if(nearest<112)desired=Math.min(desired,agent.speed*(nearest-42)/70);
   agent.currentSpeed=Number.isFinite(agent.currentSpeed)?agent.currentSpeed:agent.speed;
-  const rate=desired<agent.currentSpeed?190:95;
+  const rate=desired<agent.currentSpeed?210:100;
   agent.currentSpeed+=Math.sign(desired-agent.currentSpeed)*Math.min(Math.abs(desired-agent.currentSpeed),rate*dt);
   agent.stopped=agent.currentSpeed<2;
   if(agent.caughtFlash>0)agent.caughtFlash=Math.max(0,agent.caughtFlash-dt);
@@ -1211,15 +1241,14 @@ function updateTraffic(dt){
   const targetAngle=Math.atan2(agent.to.y-agent.from.y,agent.to.x-agent.from.x);
   if(!Number.isFinite(agent.renderAngle))agent.renderAngle=targetAngle;
   let delta=((targetAngle-agent.renderAngle+Math.PI*3)%(Math.PI*2))-Math.PI;
-  agent.renderAngle+=delta*Math.min(1,dt*7);
+  agent.renderAngle+=delta*Math.min(1,dt*5);
  };
  state.traffic.forEach(car=>{
   if(car.speeder&&!car.caught&&state.cops?.some(c=>Math.hypot(c.x-car.x,c.y-car.y)<86)){
    car.caught=true;car.speeder=false;car.speed=car.baseSpeed;car.caughtFlash=2;
   }
-  moveAgent(car);
  });
- (state.cops||[]).forEach(moveAgent);
+ agents.forEach(moveAgent);
 }
 function drawOneVehicle(car,police=false){
  const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Number.isFinite(car.renderAngle)?car.renderAngle:Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
@@ -1238,40 +1267,22 @@ function drawOneVehicle(car,police=false){
  ctx.restore();
 }
 function drawTraffic(){state.traffic?.forEach(car=>drawOneVehicle(car));(state.cops||[]).forEach(c=>drawOneVehicle(c,true));}
-function pedestrianPositions(){const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];return crossings.map((p,i)=>({x:p.x+(i%2?13:-13),y:p.y-62+((state.seconds*.035+i*.37)%1)*124,i}))}
-function drawPedestrians(){
- pedestrianPositions().forEach(p=>{const sx=p.x-state.camera.x,sy=p.y-state.camera.y;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#27333a';ctx.beginPath();ctx.ellipse(0,9,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.i%3===0?'#e7b85d':p.i%3===1?'#d8e1e6':'#b9c8a4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,7);ctx.moveTo(0,0);ctx.lineTo(-4,4);ctx.moveTo(0,0);ctx.lineTo(4,4);ctx.moveTo(0,7);ctx.lineTo(-3,12);ctx.moveTo(0,7);ctx.lineTo(3,12);ctx.stroke();ctx.fillStyle='#d7a47e';ctx.beginPath();ctx.arc(0,-6,3.5,0,Math.PI*2);ctx.fill();ctx.restore()});
-}
-function drawPayphones(){
- (state.payphones||[]).forEach((p,i)=>{const x=p.x-state.camera.x,y=p.y-state.camera.y;ctx.save();ctx.translate(x,y);ctx.fillStyle='#26363a';ctx.fillRect(-7,4,14,4);ctx.fillStyle='#14734e';ctx.fillRect(-6,-17,12,21);ctx.fillStyle='#e8e8dc';ctx.fillRect(-4,-14,8,8);ctx.fillStyle='#1c2b2e';ctx.fillRect(-2,-12,4,4);ctx.strokeStyle='#d8c58a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-8,7,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffe89b';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.fillText('911',0,1);ctx.restore()});
-}
-function onStreet(x,y){
- return streetSegments.some(s=>{
-  const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y;
-  if(Math.abs(dx)>Math.abs(dy))return y>=s.a.y-54&&y<=s.a.y+54&&x>=Math.min(s.a.x,s.b.x)-54&&x<=Math.max(s.a.x,s.b.x)+54;
-  return x>=s.a.x-54&&x<=s.a.x+54&&y>=Math.min(s.a.y,s.b.y)-54&&y<=Math.max(s.a.y,s.b.y)+54;
- });
-}
-function drawRoadNetwork(){
- ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
- const strokeLayer=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';streetSegments.forEach(seg=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke()})};
- // Paint every road at each layer before adding lane markings, so junctions blend seamlessly.
- strokeLayer('#d1cfc2',104);
- strokeLayer('#777d7b',78);
- strokeLayer('#454d50',62);
- ctx.lineCap='round';ctx.lineJoin='round';
- streetSegments.forEach(seg=>{
-  const horizontal=Math.abs(seg.b.x-seg.a.x)>Math.abs(seg.b.y-seg.a.y);
-  ctx.strokeStyle='#697174';ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();
-  ctx.strokeStyle='#e8d98a';ctx.lineWidth=3;ctx.setLineDash([20,17]);ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y);ctx.lineTo(seg.b.x,seg.b.y);ctx.stroke();ctx.setLineDash([]);
-  ctx.strokeStyle='#f2f0df';ctx.lineWidth=2;
-  if(horizontal){[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y+off);ctx.lineTo(seg.b.x,seg.b.y+off);ctx.stroke()})}
-  else{[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x+off,seg.a.y);ctx.lineTo(seg.b.x+off,seg.b.y);ctx.stroke()})}
- });
+function pedestrianPositions(){
  const crossings=[{x:800,y:650},{x:1200,y:650},{x:1700,y:650},{x:800,y:950},{x:1200,y:950},{x:1700,y:950}];
  crossings.forEach(p=>{
-  ctx.fillStyle='#f4f2e8';for(let i=-4;i<=4;i++){ctx.fillRect(p.x-38+i*9,p.y-29,5,58)}
+  ctx.fillStyle='#f4f2e8';for(let i=-4;i<=4;i++)ctx.fillRect(p.x-38+i*9,p.y-29,5,58);
   ctx.fillStyle='#8c9290';ctx.fillRect(p.x-47,p.y-42,94,5);ctx.fillRect(p.x-47,p.y+37,94,5);
+  // Signal heads on all four approaches, with synchronized opposing directions.
+  const phase=trafficLightPhase(p.x,p.y);
+  const heads=[{x:p.x-55,y:p.y-53,h:true},{x:p.x+55,y:p.y+53,h:true},{x:p.x-55,y:p.y+53,h:false},{x:p.x+55,y:p.y-53,h:false}];
+  heads.forEach(h=>{
+   ctx.fillStyle='#30383a';ctx.fillRect(h.x-5,h.y-13,10,26);
+   const green=h.h?phase.horizontal:phase.vertical;
+   const red=!green&&!phase.yellow;
+   [[-7,'#e64b43',red],[0,'#e9b94c',phase.yellow],[7,'#55bd70',green]].forEach(([off,color,on])=>{
+    ctx.fillStyle=on?color:'#303638';ctx.beginPath();ctx.arc(h.x,h.y+off,2.7,0,Math.PI*2);ctx.fill();
+   });
+  });
  });
  const lamps=[{x:750,y:600},{x:850,y:600},{x:1150,y:600},{x:1250,y:600},{x:1650,y:600},{x:1750,y:600},{x:750,y:900},{x:850,y:900},{x:1150,y:900},{x:1250,y:900},{x:1650,y:900},{x:1750,y:900},{x:750,y:1200},{x:850,y:1200},{x:1150,y:1200},{x:1250,y:1200},{x:1650,y:1200},{x:1750,y:1200}];
  const hour=state.seconds/60,night=hour<6||hour>18;
