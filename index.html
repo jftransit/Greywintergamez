@@ -1101,6 +1101,7 @@ function setupWorld(){
   state.trees.push({x,y,r:13+rnd(i+900)*9,cut:false});
  }
  state.buildings=[{id:'home',type:'house',name:'Small House',x:1320,y:1100,w:76,h:58,color:'#d8b889',pop:4}];
+ createTraffic();
 }
 function unlockedRadius(){return 420+(state.level-1)*150}
 function residents(){return state.buildings.reduce((n,b)=>n+(b.pop||0),0)}
@@ -1134,15 +1135,50 @@ function drawIsland(){
  ctx.strokeStyle='#e9d59a';ctx.lineWidth=7;pathIsland(WORLD.cx,WORLD.cy,WORLD.rx-3,WORLD.ry-3);ctx.stroke();
  ctx.restore();
 }
+const roadXs=[400,700,1100,1600,2000],roadYs=[500,650,900,1200,1450];
 const streetSegments=[
- {a:{x:560,y:650},b:{x:1840,y:650}},
- {a:{x:560,y:900},b:{x:1840,y:900}},
- {a:{x:560,y:1200},b:{x:1840,y:1200}},
- {a:{x:700,y:500},b:{x:700,y:1450}},
- {a:{x:1100,y:500},b:{x:1100,y:1450}},
- {a:{x:1600,y:500},b:{x:1600,y:1450}},
- {a:{x:1200,y:900},b:{x:1200,y:1200}}
+ ...roadYs.map(y=>({a:{x:roadXs[0],y},b:{x:roadXs[roadXs.length-1],y}})),
+ ...roadXs.map(x=>({a:{x,y:roadYs[0]},b:{x,y:roadYs[roadYs.length-1]}}))
 ];
+const roadNodes=roadYs.flatMap(y=>roadXs.map(x=>({x,y})));
+function roadNeighbors(n){return roadNodes.filter(q=>Math.abs(q.x-n.x)+Math.abs(q.y-n.y)>0&&((q.x===n.x&&roadYs.includes(q.y)&&Math.abs(q.y-n.y)===roadYs.slice(1).reduce((m,v,i)=>Math.min(m,Math.abs(v-roadYs[i])),Infinity))||(q.y===n.y&&roadXs.includes(q.x)&&Math.abs(q.x-n.x)===roadXs.slice(1).reduce((m,v,i)=>Math.min(m,Math.abs(v-roadXs[i])),Infinity))));}
+function createTraffic(){
+ state.traffic=[];
+ for(let i=0;i<9;i++){
+  const from=roadNodes[(i*7+3)%roadNodes.length],opts=roadNeighbors(from),to=opts[(i*3)%opts.length];
+  state.traffic.push({x:from.x,y:from.y,from,to,t:((i*17)%40)/100,speed:58+(i%4)*12,color:['#e5e5df','#b84b3e','#3f6794','#d6b54f','#303b42'][i%5]});
+ }
+}
+function updateTraffic(dt){
+ if(!state.traffic?.length)return;
+ state.traffic.forEach(car=>{
+  let remaining=car.speed*dt;
+  while(remaining>0){
+   const len=Math.hypot(car.to.x-car.from.x,car.to.y-car.from.y);
+   const left=(1-car.t)*len,step=Math.min(remaining,left);
+   car.t+=step/len;remaining-=step;
+   if(car.t>=.999){
+    car.x=car.to.x;car.y=car.to.y;
+    const opts=roadNeighbors(car.to),choices=opts.filter(n=>!(n.x===car.from.x&&n.y===car.from.y));
+    const next=(choices.length?choices:opts)[Math.floor(Math.random()*(choices.length?choices:opts).length)];
+    car.from=car.to;car.to=next;car.t=0;
+   }
+  }
+  car.x=car.from.x+(car.to.x-car.from.x)*car.t;car.y=car.from.y+(car.to.y-car.from.y)*car.t;
+ });
+}
+function drawTraffic(){
+ state.traffic?.forEach(car=>{
+  const x=car.x-state.camera.x,y=car.y-state.camera.y,angle=Math.atan2(car.to.y-car.from.y,car.to.x-car.from.x);
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.fillStyle='#20282b88';ctx.fillRect(-15,-7,32,17);
+  ctx.fillStyle=car.color;ctx.fillRect(-16,-7,32,14);
+  ctx.fillStyle='#a9d0d7';ctx.fillRect(-7,-5,12,10);
+  ctx.fillStyle='#f9e8a8';ctx.fillRect(12,-5,3,3);ctx.fillRect(12,2,3,3);
+  ctx.fillStyle='#25292b';ctx.fillRect(-11,-9,6,3);ctx.fillRect(7,-9,6,3);ctx.fillRect(-11,6,6,3);ctx.fillRect(7,6,6,3);
+  ctx.restore();
+ });
+}
 function onStreet(x,y){
  return streetSegments.some(s=>{
   const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y;
@@ -1221,6 +1257,7 @@ function drawUnlock(){
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
  ctx.save();ctx.translate(0,0);drawIsland();drawRoadNetwork();drawUnlock();
+ drawTraffic();
  const depthItems=[
   ...state.trees.filter(t=>!t.cut).map(t=>({y:t.y+10,draw:()=>drawTree(t)})),
   ...fixed.map(b=>({y:b.y+(b.h||62)/2,draw:()=>drawBuilding(b)})),
@@ -1242,6 +1279,7 @@ function tick(ts){
  if(!lastFrame)lastFrame=ts;const dt=Math.min(.04,(ts-lastFrame)/1000);lastFrame=ts;
  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
  if($('taxPanel').classList.contains('show')){Object.keys(keys).forEach(k=>keys[k]=false)}else if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const step=170*dt;const blocked=(x,y)=>[...fixed,...state.buildings].some(b=>{const hw=(b.w||84)/2+15,hh=(b.h||62)/2+15;return Math.abs(x-b.x)<hw&&Math.abs(y-b.y)<hh})||state.trees.some(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+13);const nx=state.player.x+dx*step,ny=state.player.y+dy*step;if(island(nx,state.player.y)&&freeLand(nx,state.player.y)&&!blocked(nx,state.player.y))state.player.x=nx;if(island(state.player.x,ny)&&freeLand(state.player.x,ny)&&!blocked(state.player.x,ny))state.player.y=ny}
+ updateTraffic(dt);
  state.seconds+=dt*1.5;if(state.seconds>=1440){state.seconds-=1440;state.day++;note('A new in-game day has begun. Walk to each building to collect.');}
  const near=state.trees.filter(t=>!t.cut&&Math.hypot(t.x-state.player.x,t.y-state.player.y)<=t.r+16).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.selectedTree=near;$('cityChop').classList.toggle('ready',!!near);
  const nearby=state.buildings.filter(b=>Math.hypot(Math.max(Math.abs(b.x-state.player.x)-(b.w||76)/2,0),Math.max(Math.abs(b.y-state.player.y)-(b.h||58)/2,0))<=15).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.nearBuilding=nearby;$('cityCollect').classList.toggle('ready',!!nearby);if(nearby){const cd=nearby.type==='shop'&&state.level<30?2:1,ready=nearby.lastCollectedDay==null||state.day-nearby.lastCollectedDay>=cd;$('cityCollect').disabled=!ready;$('cityCollect').textContent=ready?'💰 COLLECT '+(nearby.type==='shop'?'STORE INCOME':'RENT + TAX'):'⏳ ALREADY COLLECTED'}else{$('cityCollect').disabled=false;$('cityCollect').textContent='💰 COLLECT RENT + TAX'}cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
