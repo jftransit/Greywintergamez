@@ -1089,7 +1089,7 @@ const fixed=[
 let noteTimer=null;function note(t){state.note=t;$('cityNote').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{$('cityNote').textContent=''},3200)}
 function rnd(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function island(x,y){let dx=(x-WORLD.cx)/WORLD.rx,dy=(y-WORLD.cy)/WORLD.ry;return dx*dx+dy*dy<1}
-function freeLand(x,y){const dx=(x-1200)/570,dy=(y-1050)/470;return dx*dx+dy*dy<=1}
+function freeLand(x,y){return x>=260&&x<=2140&&y>=190&&y<=1610}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function setupWorld(){
  state.trees=[];
@@ -1208,9 +1208,9 @@ function drawPlayer(){
 function drawUnlock(){
  ctx.save();ctx.translate(-state.camera.x,-state.camera.y);
  ctx.beginPath();pathIsland(WORLD.cx,WORLD.cy,WORLD.rx,WORLD.ry);
- ctx.ellipse(1200,1050,570,470,0,0,Math.PI*2);
+ ctx.moveTo(300,190);ctx.lineTo(2100,190);ctx.lineTo(2140,230);ctx.lineTo(2140,1570);ctx.lineTo(2100,1610);ctx.lineTo(300,1610);ctx.lineTo(260,1570);ctx.lineTo(260,230);ctx.closePath();
  ctx.fillStyle='rgba(14,28,48,.38)';ctx.fill('evenodd');
- ctx.strokeStyle='#fff2b0';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();ctx.ellipse(1200,1050,570,470,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle='#fff2b0';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(300,190);ctx.lineTo(2100,190);ctx.lineTo(2140,230);ctx.lineTo(2140,1570);ctx.lineTo(2100,1610);ctx.lineTo(300,1610);ctx.lineTo(260,1570);ctx.lineTo(260,230);ctx.closePath();ctx.stroke();ctx.setLineDash([]);
  ctx.restore();
 }
 function render(){
@@ -1236,7 +1236,7 @@ function cameraFollow(){
 function tick(ts){
  if(!lastFrame)lastFrame=ts;const dt=Math.min(.04,(ts-lastFrame)/1000);lastFrame=ts;
  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
- if($('taxPanel').classList.contains('show')){Object.keys(keys).forEach(k=>keys[k]=false)}else if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const step=170*dt;const blocked=(x,y)=>[...fixed,...state.buildings].some(b=>{const hw=(b.w||84)/2+15,hh=(b.h||62)/2+15;return Math.abs(x-b.x)<hw&&Math.abs(y-b.y)<hh});const nx=state.player.x+dx*step,ny=state.player.y+dy*step;if(island(nx,state.player.y)&&freeLand(nx,state.player.y)&&!blocked(nx,state.player.y))state.player.x=nx;if(island(state.player.x,ny)&&freeLand(state.player.x,ny)&&!blocked(state.player.x,ny))state.player.y=ny}
+ if($('taxPanel').classList.contains('show')){Object.keys(keys).forEach(k=>keys[k]=false)}else if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const step=170*dt;const blocked=(x,y)=>[...fixed,...state.buildings].some(b=>{const hw=(b.w||84)/2+15,hh=(b.h||62)/2+15;return Math.abs(x-b.x)<hw&&Math.abs(y-b.y)<hh})||state.trees.some(t=>!t.cut&&Math.hypot(x-t.x,y-t.y)<t.r+13);const nx=state.player.x+dx*step,ny=state.player.y+dy*step;if(island(nx,state.player.y)&&freeLand(nx,state.player.y)&&!blocked(nx,state.player.y))state.player.x=nx;if(island(state.player.x,ny)&&freeLand(state.player.x,ny)&&!blocked(state.player.x,ny))state.player.y=ny}
  state.seconds+=dt*1.5;if(state.seconds>=1440){state.seconds-=1440;state.day++;note('A new in-game day has begun. Walk to each building to collect.');}
  const near=state.trees.filter(t=>!t.cut&&Math.hypot(t.x-state.player.x,t.y-state.player.y)<=t.r+16).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.selectedTree=near;$('cityChop').classList.toggle('ready',!!near);
  const nearby=state.buildings.filter(b=>Math.hypot(Math.max(Math.abs(b.x-state.player.x)-(b.w||76)/2,0),Math.max(Math.abs(b.y-state.player.y)-(b.h||58)/2,0))<=15).sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y))[0]||null;state.nearBuilding=nearby;$('cityCollect').classList.toggle('ready',!!nearby);if(nearby){const cd=nearby.type==='shop'&&state.level<30?2:1,ready=nearby.lastCollectedDay==null||state.day-nearby.lastCollectedDay>=cd;$('cityCollect').disabled=!ready;$('cityCollect').textContent=ready?'💰 COLLECT '+(nearby.type==='shop'?'STORE INCOME':'RENT + TAX'):'⏳ ALREADY COLLECTED'}else{$('cityCollect').disabled=false;$('cityCollect').textContent='💰 COLLECT RENT + TAX'}cameraFollow();render();updateHud();raf=requestAnimationFrame(tick);
