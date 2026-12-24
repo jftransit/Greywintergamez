@@ -814,8 +814,8 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
 #cityGame .city-context button.active{background:#b18a38;color:#171b16;border-color:#ffe18b}
 #cityGame .city-mode-x{display:none;position:absolute;z-index:28;right:12px;top:12px;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#8a302b;color:white;font-size:22px;font-weight:1000;box-shadow:0 4px 12px #0009}
 #cityGame.mode-active .city-mode-x{display:block}
-#cityGame #cityConfirm{display:none!important}
-#cityGame #cityCancel{display:none!important}
+#cityGame .land-actions #cityConfirm,#cityGame .land-actions #cityCancel{display:none!important}
+#cityGame .city-context #cityConfirm{display:flex!important}
 #cityGame .build-choice{flex:0 0 auto;min-width:82px;padding:7px 9px;border:1px solid #ffffff45;border-radius:10px;background:#315c4b;color:white;text-align:center;font-size:10px;font-weight:900}
 #cityGame .build-choice b{display:block;font-size:21px;margin-bottom:2px}
 #cityGame .build-choice small{display:block;color:#d7e7d4;font-size:9px;margin-top:3px}
@@ -876,7 +876,7 @@ body.match-active .hint{margin:5px 0 0!important;font-size:8px!important;line-he
  <button type="button" class="build-reopen" id="buildReopen">＋ BUILD</button>
  <div class="land-actions">
   <button class="land-action" id="cityChop">🪓 CHOP TREE</button>
-  <button class="land-action" id="cityCollect">💰 COLLECT RENT + TAX</button><button class="land-action" id="cityConfirm">✓ CONFIRM BUILD</button><button class="land-action warn" id="cityCancel">✕ CANCEL</button>
+  <button class="land-action" id="cityCollect">💰 COLLECT RENT + TAX</button>
   <button class="land-action warn" id="cityReset">↻ RESET</button>
  </div>
 </div>
@@ -1363,7 +1363,7 @@ document.querySelectorAll('#cityGame [data-dir]').forEach(b=>{
 });
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){setMove(map[e.key],true);e.preventDefault()}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])setMove(map[e.key],false)});
-$('roadAdd').onclick=()=>{roadTool=roadTool==='add'?'off':'add';roadStart=null;$('roadGameDummy');$('roadAdd').classList.toggle('active',roadTool==='add');$('roadRemove').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='add'?'Tap a start point, then an endpoint to add a straight road.':'Road tool closed.')};$('roadRemove').onclick=()=>{roadTool=roadTool==='remove'?'off':'remove';roadStart=null;$('roadRemove').classList.toggle('active',roadTool==='remove');$('roadAdd').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='remove'?'Tap a road you added to remove it.':'Road tool closed.')};
+$('roadAdd').onclick=()=>{roadTool=roadTool==='add'?'off':'add';roadStart=null;$('roadAdd').classList.toggle('active',roadTool==='add');$('roadRemove').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='add'?'Tap a start point, then an endpoint to add a straight road.':'Road tool closed.')};$('roadRemove').onclick=()=>{roadTool=roadTool==='remove'?'off':'remove';roadStart=null;$('roadRemove').classList.toggle('active',roadTool==='remove');$('roadAdd').classList.remove('active');$('cityGame').classList.toggle('mode-active',roadTool!=='off');note(roadTool==='remove'?'Tap a road you added to remove it.':'Road tool closed.')};
 $('cityChop').onclick=chop;$('cityCollect').onclick=collectNearby;$('cityConfirm').onclick=confirmBuild;$('cityModeX').onclick=()=>{roadTool='off';roadStart=null;state.pendingPlacement=null;$('cityConfirm').classList.remove('ready');$('roadAdd').classList.remove('active');$('roadRemove').classList.remove('active');$('cityGame').classList.remove('mode-active','space-selected');note('Closed.');};
 function openTaxPanel(){Object.keys(keys).forEach(k=>keys[k]=false);$('taxPanel').classList.add('show');taxUpdate()}
 function closeTaxPanel(){ $('taxPanel').classList.remove('show');Object.keys(keys).forEach(k=>keys[k]=false);note('Resident tax set to '+(state.tax>0?'+':'')+state.tax+'%.') }
