@@ -1091,7 +1091,7 @@ function setupWorld(){
  state.trees=[];
  for(let i=0;i<190;i++){
   const x=160+rnd(i+1)*2080,y=130+rnd(i+501)*1540;
-  if(!island(x,y))continue;
+  if(!island(x,y)||onStreet(x,y))continue;
   if(fixed.some(b=>Math.hypot(x-b.x,y-b.y)<115))continue;
   if(Math.hypot(x-1200,y-1110)<115)continue;
   state.trees.push({x,y,r:13+rnd(i+900)*9,cut:false});
@@ -1127,14 +1127,13 @@ function drawIsland(){
  ctx.restore();
 }
 const streetSegments=[
- {a:{x:500,y:650},b:{x:1900,y:650}},
- {a:{x:500,y:1450},b:{x:1900,y:1450}},
- {a:{x:620,y:450},b:{x:620,y:1650}},
- {a:{x:1780,y:450},b:{x:1780,y:1650}},
- {a:{x:1200,y:480},b:{x:1200,y:650}},
- {a:{x:1200,y:1450},b:{x:1200,y:1650}},
- {a:{x:620,y:1050},b:{x:820,y:1050}},
- {a:{x:1580,y:1050},b:{x:1780,y:1050}}
+ {a:{x:560,y:650},b:{x:1840,y:650}},
+ {a:{x:560,y:900},b:{x:1840,y:900}},
+ {a:{x:560,y:1200},b:{x:1840,y:1200}},
+ {a:{x:700,y:500},b:{x:700,y:1450}},
+ {a:{x:1100,y:500},b:{x:1100,y:1450}},
+ {a:{x:1600,y:500},b:{x:1600,y:1450}},
+ {a:{x:1200,y:900},b:{x:1200,y:1200}}
 ];
 function onStreet(x,y){
  return streetSegments.some(s=>{
@@ -1157,12 +1156,12 @@ function drawRoadNetwork(){
   if(horizontal){[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x,seg.a.y+off);ctx.lineTo(seg.b.x,seg.b.y+off);ctx.stroke()})}
   else{[-37,37].forEach(off=>{ctx.beginPath();ctx.moveTo(seg.a.x+off,seg.a.y);ctx.lineTo(seg.b.x+off,seg.b.y);ctx.stroke()})}
  });
- const crossings=[{x:620,y:650},{x:1780,y:650},{x:620,y:1450},{x:1780,y:1450},{x:1200,y:650},{x:1200,y:1450}];
+ const crossings=[{x:700,y:650},{x:1100,y:650},{x:1600,y:650},{x:700,y:900},{x:1100,y:900},{x:1600,y:900},{x:700,y:1200},{x:1100,y:1200},{x:1600,y:1200}];
  crossings.forEach(p=>{
   ctx.fillStyle='#f4f2e8';for(let i=-4;i<=4;i++){ctx.fillRect(p.x-38+i*9,p.y-29,5,58)}
   ctx.fillStyle='#8c9290';ctx.fillRect(p.x-47,p.y-42,94,5);ctx.fillRect(p.x-47,p.y+37,94,5);
  });
- const lamps=[{x:560,y:600},{x:680,y:600},{x:1720,y:600},{x:1840,y:600},{x:560,y:1400},{x:680,y:1400},{x:1720,y:1400},{x:1840,y:1400},{x:1160,y:610},{x:1240,y:610},{x:1160,y:1490},{x:1240,y:1490}];
+ const lamps=[{x:650,y:600},{x:750,y:600},{x:1050,y:600},{x:1150,y:600},{x:1550,y:600},{x:1650,y:600},{x:650,y:850},{x:750,y:850},{x:1050,y:850},{x:1150,y:850},{x:1550,y:850},{x:1650,y:850},{x:650,y:1150},{x:750,y:1150},{x:1050,y:1150},{x:1150,y:1150},{x:1550,y:1150},{x:1650,y:1150}];
  const hour=state.seconds/60,night=hour<6||hour>18;
  lamps.forEach(p=>{
   ctx.fillStyle='#343b3d';ctx.fillRect(p.x-3,p.y-19,6,38);
@@ -1205,7 +1204,13 @@ function drawUnlock(){
 function render(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);drawWater(w,h);
  ctx.save();ctx.translate(0,0);drawIsland();drawRoadNetwork();drawUnlock();
- state.trees.forEach(drawTree);fixed.forEach(drawBuilding);state.buildings.forEach(drawBuilding);drawPlayer();
+ const depthItems=[
+  ...state.trees.filter(t=>!t.cut).map(t=>({y:t.y+10,draw:()=>drawTree(t)})),
+  ...fixed.map(b=>({y:b.y+(b.h||62)/2,draw:()=>drawBuilding(b)})),
+  ...state.buildings.map(b=>({y:b.y+(b.h||62)/2,draw:()=>drawBuilding(b)})),
+  {y:state.player.y+14,draw:drawPlayer}
+ ].sort((a,b)=>a.y-b.y);
+ depthItems.forEach(item=>item.draw());
  const night=state.seconds/1440,light=Math.max(0,Math.min(1,(Math.cos((night-.5)*Math.PI*2)+.12)/1.12));
  if(light<.55){ctx.fillStyle='rgba(9,20,52,'+((.55-light)*.7)+')';ctx.fillRect(0,0,w,h)}
  ctx.restore();
